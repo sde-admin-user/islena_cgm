@@ -53,7 +53,15 @@ this.modalCtrl.dismiss();
     const { data } = await modal.onDidDismiss();
 
     if (data != undefined) {
-
+      this.alertasService.presentaLoading('Cargando datos...');
+      this.notificacionesService.syncGetNotificacionesUsuarioToPromise(this.usuariosSevice.usuario.usuario, 'P').then( notificaciones =>{
+        this.notificaciones = notificaciones;
+        this.notificacionesService.notificaciones = notificaciones;
+        this.alertasService.loadingDissmiss();
+      }, error =>{
+        this.alertasService.loadingDissmiss();
+        this.alertasService.message('SD1 Móvil','Lo sentimos algo salio mal!...')
+      })
     }
   }
 

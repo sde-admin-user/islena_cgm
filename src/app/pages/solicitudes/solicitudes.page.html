@@ -1,0 +1,46 @@
+<ion-header mode="ios" class="ion-no-border">
+  <app-encabezado titulo="SD1 Móvil"></app-encabezado>
+  <ion-toolbar>
+    <ion-label slot="start" style="margin-left: 1rem; font-size: 1rem"
+      ><strong>Solicitudes</strong></ion-label
+    >
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-item *ngIf="solicitudes.length == 0;">
+    <ion-icon
+      color="danger"
+      size="icon-only"
+      slot="start"
+      name="information-circle-outline"
+    ></ion-icon>
+    <ion-label>No hay datos que mostrar!</ion-label>
+  </ion-item>
+  <ion-list>
+    <ion-item
+      (click)="gestionarSolicitud(solicitud)"
+      *ngFor="let solicitud of solicitudes"
+    >
+      <ion-label
+        >{{ solicitud.descripcion }}
+
+        <p>
+          {{solicitud.coD_COMPANIA}} | {{solicitud.montO_SOLICITADO | colones }}
+          |
+          <ion-badge color="warning" mode="ios">
+            {{solicitud.estatus == 'P' ? 'Pendiente' : solicitud.estatus == 'R'
+            ? 'Rechazada' : solicitud.estatus == 'A' ? 'Aprobado' : 'Cancelado'
+            }}
+          </ion-badge>
+        </p>
+      </ion-label>
+    </ion-item>
+  </ion-list>
+</ion-content>
+
+<ion-fab vertical="bottom" horizontal="end" slot="fixed">
+  <ion-fab-button (click)="gestionarSolicitud(null)" color="danger">
+    <ion-icon size="large" name="add"></ion-icon>
+  </ion-fab-button>
+</ion-fab>

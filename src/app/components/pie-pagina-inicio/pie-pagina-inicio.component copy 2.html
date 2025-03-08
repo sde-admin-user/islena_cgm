@@ -1,0 +1,17 @@
+<ion-footer>
+  <ion-toolbar>
+    <ion-buttons class="navigation-bar">
+      <ion-button (click)="menuAction('/inicio/mis-gastos','gastos')">
+        <ion-icon [name]="router.url == '/inicio/mis-gastos' ? 'home-outline' : 'home-outline'" class="nav-icon " [ngClass]="{'active': router.url == '/inicio/mis-gastos' ? 'active' : ''}"></ion-icon>
+      </ion-button>
+
+      <ion-button (click)="menuAction('/inicio/historial','historial')">
+        <ion-icon [name]="router.url == '/inicio/historial' ? 'search-outline' : 'search-outline'" class="nav-icon" [ngClass]="{'active': router.url == '/inicio/historial' ? 'active' : ''}"></ion-icon>
+      </ion-button>
+
+      <ion-button>
+        <ion-icon name="logo-youtube" color="danger" class="nav-icon"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-footer>

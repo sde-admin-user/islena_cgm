@@ -82,10 +82,7 @@ ion-skeleton-text , ion-thumbnail  {
     --background-rgb: 188, 0, 255;
   }
 
-  #bar-chart-container {
-    height: 150px; 
-    width: 100%;
-  }
+  
 
   ion-fab-button[data-desc] {
     position: relative;
@@ -125,4 +122,30 @@ ion-skeleton-text , ion-thumbnail  {
     margin: 0;
     padding: 0;
     margin-bottom: 0.5rem;
+  }
+
+  .table-header {
+    background-color: #f4f4f4;
+    padding: 10px;
+    text-align: center;
+  }
+  .table-body {
+    background-color: #fff;
+    padding: 10px;
+    text-align: center;
+  }
+  .badge {
+    padding: 5px 10px;
+    background-color: #007bff;
+    color: white;
+    border-radius: 5px;
+    font-size: 0.9em;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  td, th {
+    padding: 10px;
+    border-bottom: 1px solid #ddd;
   }

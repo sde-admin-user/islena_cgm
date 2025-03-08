@@ -4,13 +4,14 @@ import { environment } from 'src/environments/environment';
 import { TiposGastos } from '../models/tiposGastos';
 import { TiposGastosPage } from '../pages/tipos-gastos/tipos-gastos.page';
 import { ModalController } from '@ionic/angular';
+import { cuentasGastos } from '../models/cuentsaGastos';
 
 @Injectable({
   providedIn: 'root'
 })
 export class TiposGastosService {
   tiposGastos:TiposGastos[]=[]
-  tipo:TiposGastos;
+  tipo:cuentasGastos;
   constructor(
 public http: HttpClient,
 public modalctrl:ModalController
@@ -33,12 +34,13 @@ public modalctrl:ModalController
     return this.http.get<TiposGastos[]>( URL );
   }
 
-  async tiposGastosModal() {
+  async tiposGastosModal(compania:string) {
 
     let modal = await this.modalctrl.create({
       component: TiposGastosPage,
       componentProps: {
-      editar:true
+      editar:true,
+      compania:compania
       },
       mode: 'ios',
       initialBreakpoint: 0.55,
@@ -54,4 +56,9 @@ public modalctrl:ModalController
     }
 
   }
+  syncGetTiposGastosToPtomise(){
+    return this.getTiposGastos().toPromise();
+  }
+
+
 }

@@ -1,14 +1,6 @@
- 
-<div class="form-field">
-  <label [ngClass]="focused ? 'label-focused' : ''">{{label}}</label>
-  <ion-select [disabled]="readonly"  mode="ios" name="name"   [value]="ngModel"  [multiple]="multiple"  (focus)="focused = true" (blur)="onBlur($event)" (ionChange)="changeText($event)">
+<ion-item>
+  <ion-label position="floating" [ngClass]="focused ? 'label-focused' : ''">{{label}}</ion-label>
+  <ion-select  [disabled]="readonly" mode="ios" [name]="name" [value]="ngModel" [multiple]="multiple" (ionFocus)="focused = true" (ionBlur)="onBlur($event)" (ionChange)="changeText($event)">
     <ion-select-option *ngFor="let select of data" [value]="select.id">{{select.valor}}</ion-select-option>
   </ion-select>
-
- 
-</div>
-
-
-
-
- 
+</ion-item>

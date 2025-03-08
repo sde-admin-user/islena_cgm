@@ -1,29 +1,11 @@
-:host {
-  ion-tab-bar {
-   border: 0;
-   margin-top: -1px;
-   padding: 0;
-   --background:#36acc6;
- }
+ion-toolbar {
+  --background: #fff;
 }
-ion-toolbar{
-  --background:#fff;
+
+.logo {
+  height: 60px;
 }
- 
-
- 
- 
-
-
-
-
-ion-thumbnail {
-  width: 200px;
-  height: 200px;
-  margin-top: 1rem;
-  margin: 0 auto;
-}
-.split-pane-visible>.split-pane-side {
+.split-pane-visible > .split-pane-side {
   min-width: 100px !important;
   max-width: 100px !important;
   border: none;
@@ -31,58 +13,47 @@ ion-thumbnail {
   transition: all 0.25s ease-in;
   --overflow: hidden;
 }
-.split-pane-visible>.expand-menu {
+.split-pane-visible > .expand-menu {
   min-width: 240px !important;
   max-width: 240px !important;
   transition: all 0.25s ease-out;
 }
- 
+
 ion-item {
   width: 100%;
   --background: transparent !important;
-  
 }
 
 ion-menu.md ion-item ion-icon {
-  color: #36acc6;
+  color: #fab022;
 }
 
 ion-item:hover ion-label {
   color: var(--ion-color-success);
 }
-ion-footer{
+ion-footer {
   position: absolute;
   bottom: 0;
-  ion-button{
+  ion-button {
     margin-right: 1rem;
   }
 }
 .no-scroll {
   background-color: #fff;
-  --offset-bottom: auto!important;
-  
+  --offset-bottom: auto !important;
+
   --overflow: hidden;
-  
+
   overflow: auto;
-  
+
   &::-webkit-scrollbar {
-  
     display: none;
-  
   }
-  }
-
-  ion-label{
-    --color: #000;
-  }ion-fab-button{
-    --box-shadow:none;
 }
 
-
-#main-content{
-  height: 100vh;
-  //margin-bottom: 10rem;
-  overflow: auto;
+ion-label {
+  --color: #000;
 }
-
- 
+ion-fab-button {
+  --box-shadow: none;
+}

@@ -1,6 +1,7 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { MenuController, ModalController, Platform } from '@ionic/angular';
+import { MiPerfilPage } from 'src/app/pages/mi-perfil/mi-perfil.page';
 import { NotificacionesPage } from 'src/app/pages/notificaciones/notificaciones.page';
 import { ConfiguracionesServiceService } from 'src/app/services/configuraciones-service.service';
 import { NotificacionesService } from 'src/app/services/notificaciones.service';
@@ -38,7 +39,18 @@ fecha = new Date().toLocaleDateString();
 
   
   }
-
+  async miPerfil(){
+    let modal = await this.modalCtrl.create({
+      component: MiPerfilPage,
+      cssClass: 'ui-modal',
+    })
+  
+    await modal.present();
+    const { data } = await modal.onDidDismiss();
+    if (data !== undefined) {
+   
+    }
+  }
   redirigir(ruta){
 this.router.navigateByUrl(ruta,{replaceUrl:true})
   }
@@ -46,6 +58,7 @@ this.router.navigateByUrl(ruta,{replaceUrl:true})
     let modal = await this.modalCtrl.create({
       component: NotificacionesPage,
       mode:'ios',
+      cssClass:'ui-modal'
     })
 
     modal.present();

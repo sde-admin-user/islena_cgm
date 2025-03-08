@@ -12,14 +12,13 @@ import { AlertasService } from 'src/app/services/alertas.service';
 import { ControlGastosService } from 'src/app/services/control-gastos.service';
 import { NuevoGastoSinAnticipoPage } from '../nuevo-gasto-sin-anticipo/nuevo-gasto-sin-anticipo.page';
 import { TiposGastosService } from 'src/app/services/tipos-gastos.service';
-import { NgForm } from '@angular/forms';
+import { UsuarioCentrosCostosService } from 'src/app/services/usuario-centros-costos.service';
 @Component({
   selector: 'app-nuevo-gasto-anticipo',
   templateUrl: './nuevo-gasto-anticipo.page.html',
   styleUrls: ['./nuevo-gasto-anticipo.page.scss'],
 })
 export class NuevoGastoAnticipoPage implements OnInit {
-
   @Input() tipoGasto: TiposGastos
   @Input() anticipo: anticiposLineasView
   tipo: TiposGastos;
@@ -27,26 +26,32 @@ export class NuevoGastoAnticipoPage implements OnInit {
   items: number[] = new Array(1)
   focused:boolean = false;
   nuevoGasto: GastoConAnticipo = {
-    id: null,
-    iD_LINEA_ANTICIPO: this.anticiposService.vistaAnticipo.iD_LINEA,
-    fecha: new Date(),
-    tarjeta: false,
-    usuario: this.usuariosService.usuario.usuario,
-    referencia: null,
-    iD_TIPO_GASTO: null,
-    proveedor: null,
-    justificacion: 'justificacion',
-    descripcion: null,
-    observaciones: null,
-    adjunto: null,
-    monto: null,
-    porcentajeiva:null,
-    montoiva:null,
-    estatus: 'P'
+      id: null,
+     iD_LINEA_ANTICIPO: this.anticiposService.vistaAnticipo.iD_LINEA,
+      iD_TIPO_GASTO: null,
+      fecha: new Date(),
+     tarjeta: false,
+     excedente: false,
+       usuario: this.usuariosService.usuario.usuario,
+      referencia: null,
+     centrO_COSTOS: this.usuariosCentroCostosService.centroCosto.centrO_COSTO,
+      cuentaA_CONTABLE: null,
+      proveedor: null,
+      justificacion: null,
+      descripcion: null,
+      adjunto: null,
+     monto: 0,
+     porcentajeiva: 0,
+      montoiva: 0,
+     estatus: 'I',
+     observaciones: null,
+     tiempo:''
+    
 
   }
   readonly: boolean = true;
 tipoMoneda = [{id:'$',valor:'Dolares'},{id:'₡',valor:'Colones'}]
+tiposGastos:any[] = [];
   constructor(
     private usuariosService: UsuariosService,
     private modalCtrl: ModalController,
@@ -58,11 +63,16 @@ tipoMoneda = [{id:'$',valor:'Dolares'},{id:'₡',valor:'Colones'}]
     public alertasService: AlertasService,
     public controlGastosService: ControlGastosService,
     public alertCtrl: AlertController,
-    public tiposGastosService: TiposGastosService
+    public tiposGastosService: TiposGastosService,
+    public usuariosCentroCostosService:UsuarioCentrosCostosService
 
   ) { }
 
   ngOnInit() {
+    this.tiposGastosService.syncGetTiposGastosToPtomise().then( resp =>{
+      this.tiposGastos = resp;
+      console.log(this.tiposGastos,'tipos')
+    })
     this.nuevoGasto.fecha.setHours(0, 0, 0, 0);
     this.borrarAdjunto();
   }
@@ -73,28 +83,108 @@ tipoMoneda = [{id:'$',valor:'Dolares'},{id:'₡',valor:'Colones'}]
       this.focused = false;
     }
   }
-  async registrarGasto(fRegistroGasto: NgForm) {
-    let gasto = fRegistroGasto.value;
-    this.nuevoGasto.proveedor =  gasto.proveedor
-    this.nuevoGasto.referencia =  gasto.referencia
-    //this.nuevoGasto.moneda =  gasto.moneda
-    this.nuevoGasto.monto =  gasto.monto
-    this.nuevoGasto.descripcion =  gasto.descripcion
-    this.nuevoGasto.porcentajeiva = gasto.porcentajeiva;
-    this.nuevoGasto.montoiva = gasto.montoiva;
+   // Convert percentage to money
+   moneyToPercentage($event) {
+    this.nuevoGasto.porcentajeiva =  ($event.detail.value * 100 ) / this.nuevoGasto.monto;
+ }
+ percentageToMoney($event) {
+  this.nuevoGasto.montoiva =  ($event.detail.value / 100) * this.nuevoGasto.monto;
+}
+  async registrarExcedente() {
+    const alert = await this.alertCtrl.create({
+      header: 'SD1 Móvil',
+      subHeader: 'El monto supera el disponible del anticipo!. ¿Desea crear un gasto con excedente?',
+      buttons: [
+        {
+          text: 'Cancel',
+          role: 'cancel',
+          handler: () => {
+            
+          },
+        },
+        {
+          text: 'OK',
+          role: 'confirm',
+          handler: async  () => {
+            this.alertasService.presentaLoading('Guardando cambios...')
+            // Actualizar Excedente Anticipo, Incrementar Lineas Excedentes
+            let montoExcedente = this.nuevoGasto.monto - this.anticiposService.vistaAnticipo.restante;
+            let monto =  this.nuevoGasto.monto - montoExcedente;
+  
+            let anticipos = await this.anticiposService.syncGetUsuarioAnticipoBYId(this.anticiposService.vistaAnticipo.id);
+            let anticipo = anticipos[0];
+               // anticipo.restante -= monto;
+             //   anticipo.utilizado = anticipo.monto - anticipo.restante;
+                anticipo.excedente =    anticipo.excedente  + montoExcedente;
+                anticipo.lineaS_EXCEDENTE += 1;
+            let lineaAnticipos = await this.anticiposService.syncGetLineaUsuarioAnticipoBYId(this.anticiposService.vistaAnticipo.iD_LINEA);
+            let lineaAnticipo = lineaAnticipos[0];
+              //  lineaAnticipo.restante -= monto;
+              lineaAnticipo.restante = 0;
+                lineaAnticipo.utilizado =  lineaAnticipo.monto;
+                lineaAnticipo.excedente = lineaAnticipo.excedente + montoExcedente;
+               // Actualizar Excedente linea Anticipo 
+            this.nuevoGasto.excedente = true;
+            this.nuevoGasto.iD_TIPO_GASTO = this.tiposGastosService.tipo.gasto
+            this.anticiposService.vistaAnticipo.restante = 0;
+            this.anticiposService.vistaAnticipo.utilizado = this.anticiposService.vistaAnticipo.monto - this.anticiposService.vistaAnticipo.restante;
+            this.anticiposService.vistaAnticipo.excedente += montoExcedente;
+
+            this.gastosConAnticipoService.syncPostGastoConAnticipoToPromise([this.nuevoGasto]).then(
+              async (resp) => {
+                await this.anticiposService.syncPutAnticipoToPromise(anticipo);
+                await this.anticiposService.syncPutLineaAnticipoToPromise(lineaAnticipo)
+                if (this.gestorImagenesService.images.length > 0) {
+                  await this.gestorImagenesService.startUpload();
+                }
+                this.usuariosService.loadingDissmiss();
+                this.modalCtrl.dismiss(true);
+                this.usuariosService.presentAlert('SD1 Móvil', 'Gasto Registrado');
+               
+              }, error => {
+                this.usuariosService.loadingDissmiss();
+                this.usuariosService.presentAlert('SD1 Móvil', 'ERROR sincronizando con la BD...!!!');
+              })
+                      
+          },
+        },
+      ],
+    });
+
+    await alert.present();
+
+    const { role } = await alert.onDidDismiss();
+     
+  }
+ // Convert money to percentage
+ 
+
+  async registrarGasto() {
+   // let gasto = fRegistroGasto.value;
+    // this.nuevoGasto.proveedor =  gasto.proveedor
+    // this.nuevoGasto.referencia =  gasto.referencia
+    // //this.nuevoGasto.moneda =  gasto.moneda
+    // this.nuevoGasto.monto =  gasto.monto
+    // this.nuevoGasto.descripcion =  gasto.descripcion
+    // this.nuevoGasto.porcentajeiva = gasto.porcentajeIVA;
+    // this.nuevoGasto.montoiva = gasto.montoIVA;
     if (!this.nuevoGasto.referencia || !this.nuevoGasto.monto || !this.nuevoGasto.proveedor) {
       return  this.usuariosService.presentAlert('SD1 Móvil', 'Todos los campos son requeridos!..');
       
     }
-    if (this.anticiposService.vistaAnticipo.restante == 0) {
-      return this.usuariosService.presentAlert('SD1 Móvil', 'Lo sentimos no se pueden registrar gastos, por favor liquidar el anticipo!..');
-    }
+    if(Number(this.nuevoGasto.monto)  <= 0) return  this.alertasService.message('SD1 Móvil','Lo sentimos el monto debe ser mayor a 0');  
+    // if (this.anticiposService.vistaAnticipo.restante == 0) {
+    //   return this.usuariosService.presentAlert('SD1 Móvil', 'Lo sentimos no se pueden registrar gastos, por favor liquidar el anticipo!..');
+    // }
     if (this.nuevoGasto.monto > this.anticiposService.vistaAnticipo.restante) {
-      return this.Alerta();
+
+      return   this.registrarExcedente();
+       
+     // return this.Alerta();
       
     }
     this.alertasService.presentaLoading('Guardando cambios...')
-    this.nuevoGasto.iD_TIPO_GASTO = this.tiposGastosService.tipo.id
+    this.nuevoGasto.iD_TIPO_GASTO = this.tiposGastosService.tipo.gasto
     let anticipos = await this.anticiposService.syncGetUsuarioAnticipoBYId(this.anticiposService.vistaAnticipo.id);
     let anticipo = anticipos[0];
     let lineaAnticipos = await this.anticiposService.syncGetLineaUsuarioAnticipoBYId(this.anticiposService.vistaAnticipo.iD_LINEA);
@@ -144,6 +234,7 @@ this.anticiposService.vistaAnticipo.utilizado = this.anticiposService.vistaAntic
       header: 'SD1 Móvil',
       subHeader: 'El monto supera el disponible del anticipo!.',
       message: '¿Desea crear un gasto sin anticipo?',
+      mode: 'ios',
       buttons: [
         {
           text: 'Cancel',
@@ -201,11 +292,11 @@ this.anticiposService.vistaAnticipo.utilizado = this.anticiposService.vistaAntic
       let nuevaFecha = new Date(data.fecha);
       nuevaFecha.setHours(0, 0, 0, 0);
       if (nuevaFecha.getTime() > fechaCorte.getTime()) {
-        return   this.usuariosService.presentAlert('Alerta!', 'La fecha no pude ser mayor que la fecha de corte.');
+        return   this.usuariosService.presentAlert('SD1 Móvil!', 'La fecha no pude ser mayor que la fecha de corte.');
         
       }
       if (nuevaFecha.getTime() < fechaInicial.getTime()) {
-        return   this.usuariosService.presentAlert('Alerta!', 'La fecha no pude ser menor que la fecha de inicial.');
+        return   this.usuariosService.presentAlert('SD1 Móvil!', 'La fecha no pude ser menor que la fecha de inicial.');
         
       }
 
@@ -227,15 +318,13 @@ this.anticiposService.vistaAnticipo.utilizado = this.anticiposService.vistaAntic
     this.gestorImagenesService.startUpload();
   }
   adjuntarImagen( ){
-    
+    if(this.gestorImagenesService.images.length > 0) return this.gestorImagenesService.gestorAdjuntos();
     this.gestorImagenesService.alertaCamara().then(resp =>{
       console.log('done')
       console.log('resp')
+ 
       this.changeDetector.detectChanges();
-
-    
      })
-   
   }
   cerrarModal() {
     this.modalCtrl.dismiss();
@@ -247,10 +336,39 @@ this.anticiposService.vistaAnticipo.utilizado = this.anticiposService.vistaAntic
     }
   }
   async tiposGastosModal(){
-  await  this.tiposGastosService.tiposGastosModal()
+    let compania = this.usuariosCentroCostosService.centroCosto.coD_COMPANIA;
+  
+  await  this.tiposGastosService.tiposGastosModal(compania)
 
   }
-  login(fLogin: NgForm){
-console.log(fLogin,'fLogin')
+  calcularMonto(){
+    if(!this.tiposGastosService.tipo) return
+    this.nuevoGasto.porcentajeiva = 0;
+    this.nuevoGasto.montoiva = 0;
+    let indexTipoGasto =  this.tiposGastos.findIndex( tipo => tipo.tipo ==  this.tiposGastosService.tipo.gasto);
+    console.log(this.tipo, this.nuevoGasto)
+   
+    let montoAlimentacion =  this.nuevoGasto.tiempo == 'D' ? this.tiposGastos[indexTipoGasto].limitE_GASTO_PRIMARIO : this.nuevoGasto.tiempo == 'A' ? 
+    this.tiposGastos[indexTipoGasto].limitE_GASTO_SECUNDARIO :  this.tiposGastos[indexTipoGasto].limitE_GASTO_TERCIARIO;
+    let montoHospedaje =  this.tiposGastos[indexTipoGasto].limitE_GASTO_PRIMARIO;
+    if( this.nuevoGasto.monto >  montoAlimentacion && this.tiposGastosService.tipo && this.tiposGastosService.tipo.gasto == 'G001'){
+      setTimeout( () =>{
+        this.nuevoGasto.monto = 0;
+        this.nuevoGasto.porcentajeiva = 0;
+        this.nuevoGasto.montoiva = 0;
+       }, 100)
+      this.alertasService.message('SD1 Móvil!','El monto excede el límite permitido.');
+      return
+    }
+    if( this.nuevoGasto.monto >  montoHospedaje && this.tiposGastosService.tipo && this.tiposGastosService.tipo.gasto == 'G007'){
+   setTimeout( () =>{
+    this.nuevoGasto.monto = 0;
+    this.nuevoGasto.porcentajeiva = 0;
+    this.nuevoGasto.montoiva = 0;
+   }, 100)
+      this.alertasService.message('SD1 Móvil!','El monto excede el límite permitido.');
+      return
+    }
   }
+
 }

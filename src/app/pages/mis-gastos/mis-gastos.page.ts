@@ -9,11 +9,11 @@ import { GastosSinAnticipoService } from 'src/app/services/gastos-sin-anticipo.s
 import { TiposGastosService } from 'src/app/services/tipos-gastos.service';
 import { UsuariosService } from 'src/app/services/usuarios.service';
 import { ListaAnticiposPage } from '../lista-anticipos/lista-anticipos.page';
-import { EstadosCuentaPage } from '../estados-cuenta/estados-cuenta.page';
 import { NuevoGastoSinAnticipoPage } from '../nuevo-gasto-sin-anticipo/nuevo-gasto-sin-anticipo.page';
 import { NuevoGastoAnticipoPage } from '../nuevo-gasto-anticipo/nuevo-gasto-anticipo.page';
 import { MostrarGastosPage } from '../mostrar-gastos/mostrar-gastos.page';
 import { LiquidacionesPage } from '../liquidaciones/liquidaciones.page';
+import { UsuarioCentrosCostosService } from 'src/app/services/usuario-centros-costos.service';
 interface gastos {
   id: number,
   imagen: string,
@@ -45,15 +45,38 @@ export class MisGastosPage {
     public gastosSinAnticipoService: GastosSinAnticipoService,
     public gastosConAnticipoService: GastosConAnticipoService,
     public tipoGastosService: TiposGastosService,
-    public changeDetector: ChangeDetectorRef
+    public changeDetector: ChangeDetectorRef,
+    public usuariosCentroCostosService:UsuarioCentrosCostosService
 
   ) { }
 
   async ionViewWillEnter() {
     this.cargarGastos()
   }
+ 
 
+  async gastosAnticipo(data?){
+ 
+    this.controlGastosService.gastoSinAnticipo = false;
+    if(data){
+      await this.controlGastosService.limpiarDatosIniciales();
+      this.anticiposService.anticipo =  data.anticipo;
+      this.anticiposService.vistaAnticipo = data.vistaAnticipo;
+      
+    } 
+     this.syncTiposGastos();
+  }
 
+  async gastosSinAnticipo() {
+    await this.controlGastosService.limpiarDatosIniciales();
+    this.controlGastosService.gastoSinAnticipo = true;
+    await this.syncTiposGastos();
+  }
+
+  ObjectObject(Object){
+ 
+  return JSON.stringify(Object);
+}
   async listaAnticipos() {
     const modal = await this.modalCtrl.create({
       component: ListaAnticiposPage,
@@ -65,29 +88,67 @@ export class MisGastosPage {
     await modal.present();
     const { data } = await modal.onDidDismiss();
     if (data != undefined) {
-      this.controlGastosService.gastoSinAnticipo = false;
-      this.anticiposService.anticipo =  data.anticipo;
-      this.anticiposService.vistaAnticipo = data.vistaAnticipo;
-      this.gastosConAnticipo()
+     this.controlGastosService.limpiarDatos()
+     this.gastosAnticipo(data)
     }
   }
 
- 
+
+
+
+
+
+  async syncTiposGastos() {
+    this.tiposGastosService.getTiposGastos().subscribe(
+      resp => {
+        this.tiposGastosService.tiposGastos = resp.slice(0);
+        this.controlGastosService.tiposGastos = resp.slice(0);
+        this.tiposGastosService.tiposGastos.forEach(async (tipo, indexT) => {
+          let  index = this.tiposGastosService.tiposGastos.findIndex( e => e.id == tipo.id)
+          let gasto :gastos = {
+            id:tipo.id,
+            imagen:tipo.imagen,
+            tipo: tipo.tipo,
+            descripcion: this.tiposGastosService.tiposGastos[index].descripcion,
+            totalColones: 0,
+            totalDolares:0,
+            gastos: []
+          }
+          let i = this.controlGastosService.gastos.findIndex(v => v.tipo == tipo.tipo);
+          if (i < 0) {
+            this.controlGastosService.gastos.push(gasto)
+          }
+
+          if(indexT == this.tiposGastosService.tiposGastos.length -1){
+        this.changeDetector.detectChanges();
+         await  this.controlGastosService.sincronizarGastos()
+         this.changeDetector.detectChanges();
+          }
+         })
+      }
+    ), error => {
+      this.usuariosService.presentAlert('Error Sincronizando', 'No se ha podido leer los tipos de gastos.!!!');
+    }
+  }
+
+
+
+
+
   async cargarGastos() {
     this.controlGastosService.cargarGRaficos();
     await this.controlGastosService.limpiarDatosIniciales();
- /**
-  if (this.controlGastosService.gastoSinAnticipo || this.anticiposService.vistaAnticipo) return this.controlGastosService.cargarGRaficos();
-  await this.controlGastosService.limpiarDatosIniciales();
-  */
   }
 
   async detalle(tipo: gastos) {
+    if(this.tiposGastosService.tiposGastos.length == 0)  this.tipoGastosService.tiposGastos = await this.tiposGastosService.getTiposGastos().toPromise();
+ 
     if (this.controlGastosService.totalColones == 0 && this.controlGastosService.totalDolares == 0 || !this.anticiposService.vistaAnticipo && !this.controlGastosService.gastoSinAnticipo) return this.alertasService.message('SD1 Móvil', 'No hay gastos que consultar!')
 
     let modal = await this.modalCtrl.create({
       component: MostrarGastosPage,
       mode: 'ios',
+      cssClass: 'ui-modal',
       componentProps: {
         tipo: tipo
       }
@@ -97,30 +158,42 @@ export class MisGastosPage {
     const { data } = await modal.onDidDismiss();
 
     if (data != undefined) {
-      this.cargarGastos()
+     
     }
+    if(this.anticiposService.vistaAnticipo){
+      this.controlGastosService.limpiarDatosAnticipo()
+      this.gastosAnticipo() 
+     }else{
+      this.gastosSinAnticipo()
+     }
   }
 
   async liquidaciones() {
 
+ 
+    if(this.anticiposService.vistaAnticipo && this.anticiposService.vistaAnticipo.coD_COMPANIA != this.usuariosCentroCostosService.centroCosto.coD_COMPANIA) return this.alertasService.message('SD1 Móvil', 'Selecciona la compania correcta para poder liquidar los gastos.')
     let modal = await this.modalCtrl.create({
       component: LiquidacionesPage,
-      mode: 'ios'
+      mode: 'md',
+      cssClass: 'ui-modal',
     })
 
     modal.present();
     const { data } = await modal.onDidDismiss();
 
-    if (data != undefined) {
-      this.cargarGastos()
-    }
+   if(this.anticiposService.vistaAnticipo){
+    this.controlGastosService.limpiarDatosAnticipo()
+    this.gastosAnticipo() 
+   }else{
+    this.gastosSinAnticipo()
+   }
   }
 
  
 
   async limpiarDatos() {
     const alert = await this.alertCtrl.create({
-      header: 'DIONE',
+      header: 'SDE Móvil',
       subHeader:'¿Desea limpiar los datos?',
       mode:'ios',
       buttons: [
@@ -134,8 +207,9 @@ export class MisGastosPage {
         {
           text: 'Confirmar',
           role: 'confirm',
-          handler: () => {
-             this.controlGastosService.limpiarDatosIniciales()
+          handler: async () => {
+           await  this.controlGastosService.limpiarDatosIniciales();
+           this.changeDetector.detectChanges();
           },
         },
       ],
@@ -149,7 +223,7 @@ export class MisGastosPage {
 }
   async menu() {
     const alert = await this.alertCtrl.create({
-      header: 'Dione',
+      header: 'SDE Móvil',
       subHeader:'Seleccione una opción',
       buttons: [
         {
@@ -164,13 +238,16 @@ export class MisGastosPage {
           role: 'confirm',
           handler: (data) => {
             console.log('data', data)
-
-            if(data == 'LA'){
-              this.listaAnticipos();
-
-            }else{
-              this.gastosSinAnticipo();
-            }
+if(data != undefined){
+  console.log(data)
+  if(data == 'LA'){
+    this.listaAnticipos();
+  }else{
+    this.gastosSinAnticipo();
+  }
+}else{
+  this.alertasService.message('SD1 Móvil','Seleccione una opción!')
+}
 
           },
         },
@@ -192,61 +269,11 @@ export class MisGastosPage {
 
     await alert.present();
   }
-  async gastosSinAnticipo() {
-    this.controlGastosService.labels = [];
-    this.controlGastosService.data = [];
-    this.controlGastosService.gastos = [];
-    await this.controlGastosService.limpiarDatos();
-    await this.controlGastosService.destruirDashboard();
-    this.controlGastosService.gastoSinAnticipo = true;
-    await this.controlGastosService.sincronizarGastos();
- 
-    for (let i = 0; i < this.controlGastosService.gastos.length; i++) {
-
-      if (this.controlGastosService.gastos[i].gastos.length > 0) {
-        this.controlGastosService.labels.push(this.controlGastosService.gastos[i].descripcion)
-        this.controlGastosService.data.push(this.controlGastosService.gastos[i].gastos.length)
-      }
-
-      if (i == this.controlGastosService.gastos.length - 1) {
-        this.listo = true;
-        this.controlGastosService.cargarGRaficos();
-      }
-    }
 
 
+  
 
 
-
-  }
-  async gastosConAnticipo() {
-    this.controlGastosService.gastos = [];
-    let anticipo =  this.anticiposService.anticipo;
-    let vistaAnticipo =  this.anticiposService.vistaAnticipo;
-    await this.controlGastosService.limpiarDatos();
-    await this.controlGastosService.destruirDashboard();
-    this.anticiposService.anticipo = anticipo;
-    this.anticiposService.vistaAnticipo = vistaAnticipo;
-    await  this.controlGastosService.sincronizarGastos();
-    this.controlGastosService.labels = [];
-    this.controlGastosService.data =[];
-
-    for (let i = 0; i < this.controlGastosService.gastos.length; i++) {
-      if (this.controlGastosService.gastos[i].gastos.length > 0) {
-        this.controlGastosService.labels.push(this.controlGastosService.gastos[i].descripcion)
-        this.controlGastosService.data.push(this.controlGastosService.gastos[i].gastos.length)
-      }
-      if (i == this.controlGastosService.gastos.length - 1) {
-        this.listo = true;
-        this.controlGastosService.cargarGRaficos();
-      }
-    }
-
-
-
-
-
-  }
 
 
   async nuevoGasto() {
@@ -267,36 +294,42 @@ export class MisGastosPage {
     if (!this.anticiposService.vistaAnticipo.id) {
       return this.alertasService.message('SD1 Móvil', 'Selecciona un anticipo para continuar..')
     }
+    console.log('centro 2', this.usuariosCentroCostosService.centroCosto)
+    if(this.anticiposService.vistaAnticipo.coD_COMPANIA != this.usuariosCentroCostosService.centroCosto.coD_COMPANIA) return this.alertasService.message('SD1 Móvil', 'Selecciona la compania correcta para proceder.');
     if (this.anticiposService.vistaAnticipo.restante < 0) {
       return this.alertasService.message('SD1 Móvil', 'Fondos Insuficientes!..')
     }
     const modal = await this.modalCtrl.create({
       component: NuevoGastoAnticipoPage,
+      cssClass: 'ui-modal',
       componentProps: {
         anticipo: this.anticiposService.vistaAnticipo
       },
-      mode: 'ios',
+      mode: 'md',
     });
     await modal.present();
     const { data } = await modal.onDidDismiss();
-    if (data !== undefined) {
-     this.gastosConAnticipo();
-    }
+    this.controlGastosService.limpiarDatosAnticipo()
+    this.gastosAnticipo()
+  
   }
   async nuevoGastoSinAnticipo() {
-
+ if(this.tiposGastosService.tiposGastos.length == 0)  this.tipoGastosService.tiposGastos = await this.tiposGastosService.getTiposGastos().toPromise();
+ 
     const modal = await this.modalCtrl.create({
       component: NuevoGastoSinAnticipoPage,
+      cssClass: 'ui-modal',
       componentProps: {
         anticipo: this.anticiposService.vistaAnticipo
       },
-      mode: 'ios',
+      mode: 'md',
     });
     await modal.present();
     const { data } = await modal.onDidDismiss();
-    if (data !== undefined) {
-      this.gastosSinAnticipo()
-    }
+if(data != undefined){
+  await  this.gastosSinAnticipo();
+}
+   
   }
 
  

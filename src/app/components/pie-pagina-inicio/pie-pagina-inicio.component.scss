@@ -1,28 +1,46 @@
-ion-segment{
-    --box-shadow: transparent!important;
+ion-footer {
+  //--ion-background-color: #fff; /* Adjust to match your theme color */
+  // --ion-border-color: #e0e0e0;
+}
+
+ion-toolbar {
+  --padding-start: 0;
+  --padding-end: 0;
+  border-top: 1px solid var(--ion-border-color);
+}
+
+ion-segment {
+  --indicator-background: #fab022; /* Color of the indicator */
+  --indicator-box-shadow: none;
+  --color-checked: #fab022; /* Color of the text/icon when segment is active */
+  --color: #666; /* Color of the text/icon when segment is not active */
+  --background: transparent; /* Makes the background transparent */
+  justify-content: center;
+}
+
+ion-segment-button {
+  --padding-start: 0;
+  --padding-end: 0;
+  --margin-start: 0;
+  --margin-end: 0;
+  --background: transparent; /* Ensures buttons have a transparent background */
+  --background-activated: none; /* Removes the default background on click/tap */
+  --background-focused: none; /* Removes the default background when focused */
+  --border-style: none;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+ion-segment-button ion-icon {
+  font-size: 28px;
+  transition: transform 0.3s; /* Smooth transition for scaling */
+}
+
+ion-segment-button.activated ion-icon {
+  transform: scale(1.1); /* Slightly scale up the active icon */
 }
 ion-segment-button {
-    --indicator-box-shadow: transparent!important;
-    padding: 0;
-    margin: 0;
-    --background:white;
-    --color-checked: #36acc6;
-    --indicator-color : #36acc6!important; /* this solution */
-    text-transform: capitalize;
-    font-weight: bold;
-   ion-icon{
-    font-size: 24px;
-   }
-   ion-badge{
-    position: 
-    absolute;
-    top: 0.5rem; 
-    right: -0.5rem; 
-  }
-   ion-label{
-    font-size: 14px;
-  }
-  }
-  ion-segment-button ion-label{
-    margin:auto; 
-  }
+  // --background-checked: #fab022;
+  --color-checked: #fab022;
+}

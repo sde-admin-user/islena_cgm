@@ -1,10 +1,15 @@
+// This file can be replaced during build by using the `fileReplacements` array.
+// `ng build --prod` replaces `environment.ts` with `environment.prod.ts`.
+// The list of file replacements can be found in `angular.json`.
+
 export const environment = {
   production:   true,
   adminClave:   '@dmin2021*',
-  preURL: 'https://sde1.sderp.site/',
-  TestURL: '_test',
-  preURL2:'https://api_isa',
-  postURL: 'api-coris-control-viaticos/api/',
+
+  preURL: 'https://islena.cr/',
+  TestURL: '',
+  preURL2: 'https://api_isa',
+  postURL: 'pruebas/apis/control-viaticos/api/',
   OCApURL:      'ONE_OCAprob/',
   OCAprobURL:   'ONE_OCAprobQuery/',
   OCTransURL:   'ONE_OCTransQuery/',
@@ -12,7 +17,7 @@ export const environment = {
   usuariosURL:  'ONE_Aut/',
   clientesURL:  'ClientesRut/',
   // SOFTLAND
-  getusuariosSoftland:'get/usuario/exactus?id=',
+  getusuariosSoftland:'get/usuario?id=',
   // CORREO
   postCorreo:'post/enviar/correo',
   // ANTICIPOS
@@ -23,6 +28,7 @@ export const environment = {
   // LINEA ANTICIPOS
   getLineaAnticipo:'get/linea/anticipo?id=',
   getVistaUsuarioLineaAnticipo:'get/vista/usuario/linea/anticipo?id=',
+  getVistaUsuarioLineaAnticipoHistorial:'get/vista/usuario/linea/anticipo/historial?id=',
   getVistaAnticipoReferencia:'get/vista/anticipo/linea/anticipo?referencia=',
   getLineanticipo:'get/linea/anticipo?id=',
   putLineaAnticipo:'put/linea/anticipo?id=',
@@ -43,6 +49,7 @@ export const environment = {
 
   // SOBRANTES
 getUsuarioSobrante:'get/sobrante/usuario?id=',
+getUsuarioSobrantes:'get/sobrantes?usuario=',
 postSobrante:'post/sobrante',
 putSobrante:'put/sobrante?id=',
 deleteSobrante:'delete/sobrante?id=',
@@ -56,11 +63,36 @@ getCompanias:'get/companias',
 getNotificacionesUsuario:'get/notificaciones/usuario?id=',
 putNotificacion:'put/notificacion?id=',
 
-  // DEVOLUCIONES
-  getUsuarioDevolucion:'get/devolucion/usuario?id=',
-  getUsuarioDevoluciones:'get/devoluciones/usuario?id=',
-  postDevolucion:'post/devolucion',
-  putDevolucion:'put/devolucion?id=',
-  deleteDevolucion:'delete/devolucion?id=',
-  prdMode:true,
+  // EXCEDENTES
+  getUsuarioExcedentes:'get/excedentes/usuario?id=',
+  getUsuarioExcedente:'get/excedentes/usuario?id=',
+  getUsuarioExcedentes2:'get/excedentes?usuario=',
+  postExcedente:'post/excedente',
+  putExcedente:'put/excedente?id=',
+  deleteExcedente:'delete/excedente?id=',
+  // CUENTAS GASTOS
+  getCompamiaCuentaGastos:'get/compania/cuenta/gastos?id=',
+  prdMode:false,
+  getUsuarioCentroCosto:'get/usuario/centro/costo?id=',
+  postUsuarioCentroCosto:'post/usuario/centro/costo',
+  putUsuarioCentroCosto:'put/usuario/centro/costo?id=',
+deleteUsuarioCentroCosto:'delete/usuario/centro/costo?id=',
+putUsuario:'put/usuario?id=',
+getSolicitudes:'get/solicitudes?usuario=',
+postSolicitud:'post/solicitud',
+putSolicitud:'put/solicitud?id=',
+// new
+
+getUsuarioID:'get/usuario?correo=',
+ // EMAIL
+postEmail:'post/enviar/correo',
 };
+
+/*
+ * For easier debugging in development mode, you can import the following file
+ * to ignore zone related error stack frames such as `zone.run`, `zoneDelegate.invokeTask`.
+ *
+ * This import should be commented out in production mode because it will have a negative impact
+ * on performance if an error is thrown.
+ */
+// import 'zone.js/dist/zone-error';  // Included with Angular CLI.

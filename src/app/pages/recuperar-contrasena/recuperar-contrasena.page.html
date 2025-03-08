@@ -1,0 +1,41 @@
+
+<ion-content class="ion-padding">
+
+
+  <form id="form" (ngSubmit)="obtenerCodigoDeSeguridad(fRecuperarContrasena)" #fRecuperarContrasena="ngForm">
+    <ion-grid>
+      <ion-row>
+        <ion-col size="12">
+          <ion-thumbnail>
+            <img  src="assets/forgot-password.svg" alt="">
+          </ion-thumbnail>
+        </ion-col>
+        <ion-col size="12">
+          <h2>Olvide mi contraseña,</h2>
+          <h3>Recuperación de acceso!..</h3>
+
+     
+        </ion-col>
+    <ion-col size="12">
+      <app-input label="Correo"  [readonly]="verificarCodigo ? true : false" name="correo" type="text"   placeholder="company@domain.com"  ngModel="{{correo}}"    ></app-input>
+      <app-input  *ngIf="verificarCodigo" label="Código"   name="codigo" type="text" ngModel="{{codigo}}" placeholder="Ingrese su código"></app-input>
+      <ion-button  expand="block" type="submit">
+        {{!verificarCodigo ? 'Solicitar Código' : 'Validar Código'}}
+         </ion-button>
+    </ion-col>
+       
+
+ 
+        
+      </ion-row>
+    </ion-grid>
+
+
+  </form>
+
+</ion-content>
+ <ion-footer class="ion-no-border">
+  <ion-toolbar>
+    <p class="footer-text"> Página principal, <a routerLink="/inicio-sesion"> Regresar </a></p>
+  </ion-toolbar>
+ </ion-footer>

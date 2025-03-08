@@ -2,13 +2,13 @@ export class GastoSinAnticipo {
     constructor(
       public id:number,
       public compania:string,
-      public iD_TIPO_GASTO: number,
+      public iD_TIPO_GASTO: string,
       public modificadO_POR: string,
-      public fecha: Date,
+      public fecha: any,
       public fechA_INICIAL: Date,
       public fechA_FINAL: Date,
       public identificador:string,
-      public cuentA_COSTOS: string,
+      public centrO_COSTOS: string,
       public moneda: string,
       public tarjeta:boolean,
       public usuario: string,
@@ -21,6 +21,8 @@ export class GastoSinAnticipo {
       public porcentajeiva: number,
       public montoiva: number,
       public estatus:string,
-      public observaciones: string
+      public observaciones: string,
+      public tipoPago: string,
+      public tiempo:string
     ){}
   }

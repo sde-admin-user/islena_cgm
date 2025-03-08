@@ -1,0 +1,40 @@
+ 
+<ion-header mode="ios" class="ion-no-border">
+  <app-encabezado  titulo="SD1 Móvil"></app-encabezado>
+  <ion-toolbar >
+    <ion-label slot="start"  style="margin-left: 1rem;font-size: 1rem;"><strong>Excedentes</strong></ion-label>
+  
+   
+   
+    <ion-fab-button size="small" slot="end"    color="danger"  >
+      <ion-icon  name="funnel-outline"></ion-icon>
+    </ion-fab-button>
+     
+ 
+     
+  </ion-toolbar>
+</ion-header>
+ 
+
+<ion-content  >
+  <ion-item *ngIf="excedentes.length == 0;">
+   <ion-icon color="danger" size="icon-only" slot="start" name="information-circle-outline"></ion-icon>
+   <ion-label>No hay datos que mostrar!</ion-label>
+  </ion-item>
+  <ion-list>
+    <ion-item   *ngFor="let excedenete of excedentes">
+      <ion-label> Asiento <ion-badge color="primary" mode="ios">{{
+        excedenete.asiento  
+      
+      }}</ion-badge>
+    
+    <p>
+   Monto |    {{excedenete.monto | colones }}   
+      
+    </p>
+    </ion-label>
+    </ion-item>
+  </ion-list>
+</ion-content>
+
+ 

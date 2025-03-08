@@ -34,13 +34,13 @@ export class LiquidacionesPage {
   totalColones = 0;
   totalDolares = 0;
   metodoDevolucionD=null;
+  textoBuscar = '';
   sobrante:Sobrantes = {
      id : null,
      estatus:'P',
      usuario:this.usuariosService.usuario.usuario,
      usuariO_APROBADOR:null,
-     anticipo:this.anticiposService.vistaAnticipo ? true : false,
-     referencia:this.anticiposService.vistaAnticipo ? this.anticiposService.vistaAnticipo.numerO_TRANSACCION : null,  
+     asiento:this.anticiposService.vistaAnticipo ? this.anticiposService.vistaAnticipo.numerO_TRANSACCION : null,  
      metodO_DEVOLUCION:null,
      cuenta:null,
      telefono:null,
@@ -48,7 +48,7 @@ export class LiquidacionesPage {
      descripcion:'descripcion',
      adjunto:null,
      monto:0,
-     obvervaciones:null
+     observaciones:null
   }
   url = "https://sde1.sderp.site/api-coris-control-gastos/api/descargar-archivo?id=";
    lineaAnticipo:LineaAnticipo
@@ -67,6 +67,9 @@ export class LiquidacionesPage {
     public tiposGastosService:TiposGastosService
   ) { }
 
+  onSearch($event){
+    this.textoBuscar = $event.detail.value;
+  }
   async filtro() {
     const alert = await this.alertCtrl.create({
       header: 'Dione',
@@ -124,6 +127,26 @@ if(this.controlGastosService.gastoSinAnticipo || !this.controlGastosService.gast
    regresar(){
     this.modalCtrl.dismiss();
    }
+
+   getStatusClass(estatus: string): string {
+    return {
+      'RA': 'primary',
+      'P': 'warning',
+      'R': 'warning',
+      'A': 'success'
+    }[estatus] || 'primary'; // Default to 'primary' if no match is found
+  }
+  
+  getStatusText(estatus: string): string {
+    return {
+      'RA': 'En Proceso',
+      'P': 'Pendiente',
+      'R': 'Rechazado',
+      'A': 'Aprobado'
+    }[estatus] || 'En Proceso'; // Default to 'En Proceso' if no match is found
+  }
+
+  
    async limpiarDatos(){
     await this.controlGastosService.limpiarDatosIniciales();
     this.totalColones = 0;
@@ -138,6 +161,7 @@ if(this.controlGastosService.gastoSinAnticipo || !this.controlGastosService.gast
     const modal = await this.modalCtrl.create({
       component: this.anticiposService.vistaAnticipo ? EditarGastoPage : EditarGastoSinAnticipoPage,
       mode:'ios',
+      cssClass:'ui-modal',
       componentProps:{
         nuevoGasto
       }
@@ -151,11 +175,11 @@ if(this.controlGastosService.gastoSinAnticipo || !this.controlGastosService.gast
         let  lineaAnticipos =  await this.anticiposService.syncGetLineaUsuarioAnticipoBYId(this.anticiposService.vistaAnticipo.iD_LINEA);
         this.lineaAnticipo = lineaAnticipos[0];
         console.log('lineaAnticipo',this.lineaAnticipo)
-          this.gastosConAnticipoService.getUsuarioGastosConAnticipoEstadoToPromise(this.anticiposService.vistaAnticipo.iD_LINEA,"").then(gastos =>{
+          this.gastosConAnticipoService.getUsuarioGastosConAnticipoEstadoToPromise(this.anticiposService.vistaAnticipo.iD_LINEA,"I").then(gastos =>{
            this.gastos = gastos;
            this.sincronizar()
            if(gastos.length == 0){
-             this.modalCtrl.dismiss(true)
+             //this.modalCtrl.dismiss(true)
            }
          
  
@@ -166,11 +190,11 @@ if(this.controlGastosService.gastoSinAnticipo || !this.controlGastosService.gast
      
        }
     if(this.controlGastosService.accionGasto && !this.anticiposService.vistaAnticipo){
-   let gastos = await this.gastosSinAnticipoService.syncGetGastosSinAnticipoToPromise(this.usuariosService.usuario.usuario,'P', this.controlGastosService.fechaInicioMes, this.controlGastosService.fechaFinMes)
+   let gastos = await this.gastosSinAnticipoService.syncGetGastosSinAnticipoToPromise(this.usuariosService.usuario.usuario,'I', this.controlGastosService.fechaInicioMes, this.controlGastosService.fechaFinMes)
    this.gastos = gastos;
    if(gastos.length == 0){
      this.controlGastosService.accionGasto = false;
-     this.modalCtrl.dismiss()
+    // this.modalCtrl.dismiss()
      this.controlGastosService.gastoSinAnticipo = true;
    }
    this.sincronizar()
@@ -190,13 +214,13 @@ if(this.controlGastosService.gastoSinAnticipo || !this.controlGastosService.gast
     this.totalColones = 0;
     this.totalDolares = 0;
     this.alertasService.presentaLoading('Cargando gastos...')
-await this.controlGastosService.syncTiposGastos();
+//await this.controlGastosService.syncTiposGastos();
 
     if(this.anticiposService.vistaAnticipo){
       let  lineaAnticipos =  await this.anticiposService.syncGetLineaUsuarioAnticipoBYId(this.anticiposService.vistaAnticipo.iD_LINEA);
       this.lineaAnticipo = lineaAnticipos[0];
       console.log('lineaAnticipo',this.lineaAnticipo)
-        this.gastosConAnticipoService.getUsuarioGastosConAnticipoEstadoToPromise(this.anticiposService.vistaAnticipo.iD_LINEA,"").then(gastos =>{
+        this.gastosConAnticipoService.getUsuarioGastosConAnticipoEstadoToPromise(this.anticiposService.vistaAnticipo.iD_LINEA,"I").then(gastos =>{
          this.gastos = gastos;
          if(gastos.length == 0){
           this.alertasService.loadingDissmiss();
@@ -218,7 +242,7 @@ await this.controlGastosService.syncTiposGastos();
     }else{
   
    
-        this.gastosSinAnticipoService.sincronizarGastosSinAnticipos( this.usuariosService.usuario.usuario, this.controlGastosService.fechaInicioMes, this.controlGastosService.fechaFinMes,).then(gastos =>{
+        this.gastosSinAnticipoService.syncGetGastosSinAnticipoToPromise( this.usuariosService.usuario.usuario, 'I',this.controlGastosService.fechaInicioMes, this.controlGastosService.fechaFinMes,).then(gastos =>{
          this.gastos = gastos;
          if(gastos.length == 0){
           this.alertasService.loadingDissmiss();
@@ -241,23 +265,25 @@ await this.controlGastosService.syncTiposGastos();
   }
 
   imagenT(gastos:any){
-    let i = this.tiposGastosService.tiposGastos.findIndex(e => e.id == gastos.iD_TIPO_GASTO);
+    console.log('gastos',gastos)
+    let i = this.tiposGastosService.tiposGastos.findIndex(e => e.tipo == gastos.iD_TIPO_GASTO);
     if(i >=0){
       return this.tiposGastosService.tiposGastos[i].imagen
     }
   }
 
   async formularioLiquidacion() {
-  
+ 
  if(!this.anticiposService.vistaAnticipo) return this.liquidarGastosSinAnticipo();
- if(this.anticiposService.vistaAnticipo.restante == 0 ) return this.liquidacionAnticipoSinRestate();
+ if(this.anticiposService.vistaAnticipo.restante == 0 && this.anticiposService.vistaAnticipo.excedente == 0 ) return this.liquidacionAnticipoSinRestate();
+ this.modalCtrl.dismiss()
     const modal = await this.modalCtrl.create({
       component: FormularioLiquidacionPage,
       componentProps: {
         anticipo: this.anticiposService.vistaAnticipo,
         lineaAnticipo: this.lineaAnticipo
       },
-      mode: 'ios',
+      mode: 'md',
     });
     await modal.present();
     const { data } = await modal.onDidDismiss();
@@ -274,26 +300,25 @@ await this.controlGastosService.syncTiposGastos();
         file:null,
         subject:'Liquidación Anticipo #'+ this.anticiposService.vistaAnticipo.id,
         body:'Proceder a liquidar el siguiente anticipo' +' #' + this.anticiposService.vistaAnticipo.id +' / Transacción - ' + this.anticiposService.vistaAnticipo.numerO_TRANSACCION  +'<br>' +
-        'cumana@grupocoris.com' + '<br>'  +
-        'rarayab@grupocoris.com' + '<br>'  +
-        'mherra@sde.cr'
+        'nelson@sde.cr'
       }
     
       this.lineaAnticipo.restante =    this.anticiposService.vistaAnticipo.restante;
       this.lineaAnticipo.utilizado =  this.anticiposService.vistaAnticipo.utilizado ; 
     
       this.alertasService.presentaLoading('Liquidando gastos..')
-      this.lineaAnticipo.estatus = 'RA'  
+      this.lineaAnticipo.estatus = 'P'  
       let anticipo:any =   await this.anticiposService.syncPutLineaAnticipoToPromise(this.lineaAnticipo);
         this.anticiposService.anticipo = anticipo;
  
  
     let gastos = await  this.gastosConAnticipoService.getUsuarioGastosConAnticipoEstadoToPromise(this.anticiposService.vistaAnticipo.iD_LINEA, 'P')
     gastos.forEach(async (element, index) => { 
-      element.estatus = 'RA'
+      element.estatus = 'P'
      await this.gastosConAnticipoService.syncPutGastoConAnticipoToPromise(element)
      
      if(index == gastos.length -1){
+      console.log(email,'email')
       this.emailService.syncPostEmailToPromise(email).then(async (resp) =>{
         this.limpiarDatos();
         this.modalCtrl.dismiss(true)
@@ -301,7 +326,7 @@ await this.controlGastosService.syncTiposGastos();
         this.alertasService.message('SD1 Móvil', 'Liquidación enviada!..')
       }, error =>{
         this.alertasService.loadingDissmiss();
-        this.alertasService.message('SD1 Móvil', 'Lo sentimos algo salio mal..')
+        this.alertasService.message('SD1 Móvil', 'Lo sentimos algo salio mal22..')
       })
     
     
@@ -312,10 +337,10 @@ await this.controlGastosService.syncTiposGastos();
   }
  async liquidarGastosSinAnticipo(){
 this.alertasService.presentaLoading('Liquidando gastos sin anticipo!...')
-await this.gastosSinAnticipoService.syncGetGastosSinAnticipoToPromise(this.usuariosService.usuario.usuario,'P', this.controlGastosService.fechaInicioMes, this.controlGastosService.fechaFinMes).then(gastos =>{
+await this.gastosSinAnticipoService.syncGetGastosSinAnticipoToPromise(this.usuariosService.usuario.usuario,'I', this.controlGastosService.fechaInicioMes, this.controlGastosService.fechaFinMes).then(gastos =>{
   if(gastos.length == 0) return    this.alertasService.message('SD1 Móvil', 'No hay gastos pendientes que liquidar!'),this.alertasService.loadingDissmiss(), this.modalCtrl.dismiss(true)
   gastos.forEach(async (element, index) => {
-  element.estatus = 'RA'
+  element.estatus = 'P'
    await this.gastosSinAnticipoService.syncPutGastoSinAnticipoToPromise(element)
    if(index == gastos.length -1){
     this.limpiarDatos();

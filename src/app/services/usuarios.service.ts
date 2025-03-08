@@ -10,15 +10,8 @@ import { Usuarios } from '../models/usuarios';
 })
 export class UsuariosService {
 
-  usuario: UsuariosSoftland = {
-    usuario: null,
-    nombre:  null,
-    clave:    null,
-    cia:    null,
-    correO_ELECTRONICO: null,
-    centrO_COSTO: null
-  }
-
+  usuario: UsuariosSoftland = null;
+  CorreoVerificacion:string = ''; 
   loading: HTMLIonLoadingElement;
   isLoading = false;
 
@@ -54,13 +47,28 @@ export class UsuariosService {
     const URL = this.getIRPURL( environment.getusuariosSoftland, `${usuario}` );
     return this.http.get<UsuariosSoftland[]>( URL );
   }
-
+  putUsuario( usuario: UsuariosSoftland ){
+    let URL = this.getIRPURL( environment.putUsuario, `` );
+         URL = URL + usuario.id;
+    const options = {
+      headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+          'Access-Control-Allow-Origin': '*'
+      }
+    };
+    console.log(JSON.stringify(usuario));
+    return this.http.put( URL, JSON.stringify(usuario), options );
+  }
   syncGetExactusToPromise(usuario:string){
 
     return this.getExactus(usuario).toPromise()
+  }syncPutUsuarioToPromise(usuario:Usuarios){
+    return this.putUsuario(usuario).toPromise();
   }
 
   guardarUsuario(){
+    localStorage.removeItem('d1Usuario');
     localStorage.setItem('d1Usuario', JSON.stringify(this.usuario));
   }
 
@@ -86,6 +94,10 @@ export class UsuariosService {
     });
   }
 
+  syncPutUsuarioPromise(usuario:UsuariosSoftland){
+    return this.putUsuario(usuario).toPromise();
+  }
+
   async presentAlert( subHeader: string, message: string ) {
     const alert = await this.alertCtrl.create({
       header: 'SD1 Móvil',
@@ -97,4 +109,18 @@ export class UsuariosService {
 
     await alert.present();
   }
+  private getUsuario(correo){
+
+    let URL = this.getIRPURL(environment.getUsuarioID, '');
+        URL = URL + correo;
+        console.log(URL)
+        return this.http.get<Usuarios[]>(URL);
+  }
+   
+getUsuarioToPromise(correo){
+
+  return this.getUsuario(correo).toPromise();
+}
+
+
 }

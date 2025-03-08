@@ -1,13 +1,13 @@
-<ion-grid class="robot-container" style="height: 100%;">
-  <ion-row style="height: 100%;display: flex;justify-content: center;align-items: center;">
+<ion-grid class="robot-container"  >
+  <ion-row style="display: flex;justify-content: center;align-items: center;">
  
  
     <ion-col   size="12" class="ion-text-center">
-      <ion-label *ngIf="message" class="typing ">
+      <ion-label class="typing ">
         "{{showMessage}}
       </ion-label>
 
-<div class="robot" style="position: relative; min-height: 300px;" [ngClass]="{'ion-padding': true}">
+<div class="robot" style="position: relative; min-height: 500px;" [ngClass]="{'ion-padding': true}">
   <div class="head">
     <div class="face"></div>
   </div>

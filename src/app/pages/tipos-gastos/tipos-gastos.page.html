@@ -2,7 +2,7 @@
 <ion-content class="ion-padding">
   <ion-list  >
 
-                 <ion-item   detail *ngFor="let tipoGasto of tiposGastosService.tiposGastos" button="true"   (click)="retornarValor(tipoGasto)">
+                 <ion-item   detail *ngFor="let tipoGasto of gastos" button="true"   (click)="retornarValor(tipoGasto)">
                 <ion-avatar slot="start">
                  <img src="{{tipoGasto.imagen}}" alt="">
                 </ion-avatar>

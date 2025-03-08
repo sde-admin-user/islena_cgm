@@ -12,7 +12,8 @@ import { LineasAnticiposService } from './lineas-anticipos.service';
 import { PdfService } from './pdf.service';
 import { AlertasService } from './alertas.service';
 import { TiposGastos } from '../models/tiposGastos';
-import { Chart } from 'chart.js';
+import Chart from 'chart.js/auto';
+import { environment } from 'src/environments/environment';
 interface gastos {
   id: number,
   imagen: string,
@@ -61,7 +62,7 @@ public pdfService:PdfService
 
   ) { }
 
-
+ 
 
  async  destruirDashboard(){
  
@@ -84,13 +85,14 @@ public pdfService:PdfService
 
  async   cargarGRaficos(){
   await this.destruirDashboard();
-    this.barChartMethod();
-    this.doughnutChartMethod();
-    this.lineChartMethod();
+   //await this.barChartMethod();
+   await this.doughnutChartMethod();
+   // await this.lineChartMethod();
      
   }
 
-   barChartMethod() {
+  
+   async barChartMethod44() {
     let barCanvas: any = document.getElementById('barCanvas');
     console.log('barCanvas',barCanvas)
  if(barCanvas){
@@ -126,8 +128,131 @@ public pdfService:PdfService
   });
  }
   }
-
-  doughnutChartMethod() {
+  async barChartMethod() {
+    let barCanvas: any = document.getElementById('barCanvas');
+    console.log('barCanvas', barCanvas);
+    if (barCanvas) {
+      this.barChart = new Chart(barCanvas, {
+        type: 'bar',
+        data: {
+          labels: this.labels,
+          datasets: [{
+            label: '# de gastos',
+            data: this.data,
+            backgroundColor: [
+              'rgba(255, 99, 132, 0.2)',
+              'rgba(54, 162, 235, 0.2)',
+              'rgba(255, 206, 86, 0.2)',
+              'rgba(75, 192, 192, 0.2)',
+              'rgba(153, 102, 255, 0.2)',
+              'rgba(255, 159, 64, 0.2)'
+            ],
+            borderColor: [
+              'rgba(255,99,132,1)',
+              'rgba(54, 162, 235, 1)',
+              'rgba(255, 206, 86, 1)',
+              'rgba(75, 192, 192, 1)',
+              'rgba(153, 102, 255, 1)',
+              'rgba(255, 159, 64, 1)'
+            ],
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              display: true,
+              position: 'top'
+            },
+            tooltip: {
+              enabled: true // Keep tooltips enabled if you need them
+            }
+          },
+          scales: {
+            x: {
+              // x-axis configuration (if needed)
+            },
+            y: {
+              beginAtZero: true,
+              ticks: {
+                display: false // Hide y-axis numbers
+              }
+            }
+          }
+        }
+      });
+    }
+  }
+  async doughnutChartMethod() {
+    let doughnutCanvas: any = document.getElementById('doughnutCanvas');
+  
+    if (doughnutCanvas) {
+      console.log('doughnutCanvas', doughnutCanvas);
+  
+      // Default values
+      const defaultLabels = ['No hay gastos que mostrar!'];
+      const defaultData = [1];
+  
+      // Use default values if data is empty
+      const labels = this.labels.length > 0 ? this.labels : defaultLabels;
+      const data = this.data.length > 0 ? this.data : defaultData;
+  
+      this.doughnutChart = new Chart(doughnutCanvas, {
+        type: 'doughnut',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: '# de gastos',
+            data: data,
+            backgroundColor: [
+              'rgba(255, 159, 64, 0.2)',
+              'rgba(255, 99, 132, 0.2)',
+              'rgba(54, 162, 235, 0.2)',
+              'rgba(255, 206, 86, 0.2)',
+              'rgba(75, 192, 192, 0.2)'
+            ],
+            hoverBackgroundColor: [
+              '#FFCE56',
+              '#FF6384',
+              '#36A2EB',
+              '#FFCE56',
+              '#FF6384'
+            ]
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false, // Allow resizing
+          plugins: {
+            legend: {
+              position: 'top'
+            },
+            tooltip: {
+              callbacks: {
+                label: function(tooltipItem) {
+                  return tooltipItem.label + ': ' + tooltipItem.raw;
+                }
+              }
+            }
+          },
+          layout: {
+            padding: {
+              top: 10,
+              bottom: 10
+            }
+          }
+        }
+      });
+  
+      // Adjust canvas size
+      doughnutCanvas.style.width = '300px'; // Set your desired width
+      doughnutCanvas.style.height = '300px'; // Set your desired height
+    }
+  }
+  
+  async  doughnutChartMethod2() {
     let doughnutCanvas: any = document.getElementById('doughnutCanvas');
 if(doughnutCanvas){
   console.log('doughnutCanvas',doughnutCanvas)
@@ -158,7 +283,7 @@ if(doughnutCanvas){
 }
   }
 
-  lineChartMethod() {
+  async lineChartMethod() {
     let lineCanvas: any = document.getElementById('lineCanvas');
     console.log('lineCanvas',lineCanvas)
   if(lineCanvas){
@@ -196,18 +321,15 @@ if(doughnutCanvas){
 
    // end dashboard
   async limpiarDatos() {
-    
     this.labels = [];
     this.data = [];
-    this.labels = ['No hay gastos que mostrar!.'];
-    this.data = [0];
+    this.tiposGastosService.tiposGastos = [];
+   this.gastos  = [];
     this.anticiposService.anticipos = [];
     this.anticiposService.vistaAnticipos = [];
- 
     this.anticiposService.vistaAnticipo = null;
     this.anticiposService.anticipo = null;
     this.gastoSinAnticipo = null;
-
     this.fecha = new Date();
     this.ano = this.fecha.getFullYear();
     this.mes = this.fecha.getMonth();
@@ -215,14 +337,28 @@ if(doughnutCanvas){
     this.fechaFinMes = new Date(this.ano, this.mes + 1, 0).toISOString();
     this.totalColones = 0;
     this.totalDolares = 0;
-   await  this.syncTiposGastos();
+ 
 
+  }
+
+  limpiarDatosAnticipo(){
+    this.labels = [];
+    this.data = [];
+    this.tiposGastosService.tiposGastos = [];
+   this.gastos  = [];
+   this.gastoSinAnticipo = null;
+   this.fecha = new Date();
+   this.ano = this.fecha.getFullYear();
+   this.mes = this.fecha.getMonth();
+   this.fechaInicioMes = new Date(this.ano, this.mes, 1).toISOString();
+   this.fechaFinMes = new Date(this.ano, this.mes + 1, 0).toISOString();
+   this.totalColones = 0;
+   this.totalDolares = 0;
   }
 
   async limpiarDatosIniciales(){
     await this.limpiarDatos();
     await this.destruirDashboard();
-    await this.sincronizarGastos();
     await this.cargarGRaficos();
   }
 
@@ -240,7 +376,8 @@ if(doughnutCanvas){
     return new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate() + daysToSunday);
   }
  async syncTiposGastos() {
-
+    this.tiposGastos = [];
+    this.gastos = [];
     this.tiposGastosService.getTiposGastos().subscribe(
       resp => {
         console.log('Cargados los Tipos de Gastos')
@@ -266,7 +403,8 @@ if(doughnutCanvas){
 
           if(indexT == this.tiposGastosService.tiposGastos.length -1){
        // sincronizar gastos
-
+       console.log('gastos', this.gastos)
+   
           }
         })
 
@@ -276,63 +414,114 @@ if(doughnutCanvas){
     }
   }
  async sincronizarGastos(){
+  
   this.totalColones = 0;
   this.totalDolares = 0;
 //  this.alertasService.presentaLoading('Cargando gastos..')
-let gastosUsuario = [];
+
+let gastosConAnticipo:GastoConAnticipo[] = [];
+let gastosSinAnticipo:GastoSinAnticipo[] = [];
+
+console.log('sincronizando')
     if(this.anticiposService.vistaAnticipo){
-      gastosUsuario =  await this.lineasAnticiposService.syncGetAnticipoLineaGastosToPromise(this.anticiposService.vistaAnticipo.iD_LINEA);
-    }else if(this.gastoSinAnticipo){
-      gastosUsuario = await this.gastosSinAnticipoService.syncGetGastosSinAnticipoToPromise(this.usuariosService.usuario.usuario, '', this.fechaInicioMes, this.fechaFinMes)
+      gastosConAnticipo =  (await this.lineasAnticiposService.syncGetAnticipoLineaGastosToPromise(this.anticiposService.vistaAnticipo.iD_LINEA));
+     if(gastosConAnticipo.length == 0){
+      // this.labels = ['No hay gastos que mostrar!.'];
+      // this.data = [0];
+      await this.destruirDashboard();
+      await this.cargarGRaficos();
+     }
+
+      console.log('sincronizando gc')
+    for(let gc = 0; gastosConAnticipo.length > gc; gc++){ 
+
+      let g = this.gastos.findIndex(ga => ga.tipo == gastosConAnticipo[gc].iD_TIPO_GASTO);
+      console.log('index-g', g)
+        if(g >=0){
+          this.totalColones += gastosConAnticipo[gc].monto
+          this.gastos[g].totalColones += gastosConAnticipo[gc].monto
+          this.gastos[g].gastos.push(gastosConAnticipo[gc])
+        }
+
+
+      if(gastosConAnticipo.length -1 == gc){
+        console.log('gastos completed', this.gastos)
+        for (let i = 0; i < this.gastos.length; i++) {
+       
+         if (this.gastos[i].gastos.length > 0) {
+             this.labels.push(this.gastos[i].descripcion)
+           this.data.push(this.gastos[i].gastos.length)
+         }
+         if (i == this.gastos.length - 1) {
+           console.log('labels', this.labels)
+           console.log('data', this.data)
+           await this.destruirDashboard();
+           await this.cargarGRaficos();
+         }     
+       }
+      }
+
+
+
+
     }
+
+
+
+    }else if(this.gastoSinAnticipo){
+      gastosSinAnticipo = await this.gastosSinAnticipoService.syncGetGastosSinAnticipoToPromise(this.usuariosService.usuario.usuario, 'I', this.fechaInicioMes, this.fechaFinMes)
+    
+    console.log('gastosSinAnticipo', gastosSinAnticipo)
+      if(gastosSinAnticipo.length == 0){
+        this.labels = ['No hay gastos que mostrar!.'];
+        this.data = [0];
+        await this.destruirDashboard();
+        await this.cargarGRaficos();
+       }
+   
+       for(let gsa = 0; gastosSinAnticipo.length > gsa; gsa++){ 
+
+        let g = this.gastos.findIndex(ga => ga.tipo == gastosSinAnticipo[gsa].iD_TIPO_GASTO);
+        console.log('index-g', g)
+          if(g >=0){
+            this.totalColones += gastosSinAnticipo[gsa].monto
+            this.gastos[g].totalColones += gastosSinAnticipo[gsa].monto
+            this.gastos[g].gastos.push(gastosSinAnticipo[gsa])
+          }
+  
+  
+        if(gastosSinAnticipo.length -1 == gsa){
+          console.log('gastos completed', this.gastos)
+          for (let i = 0; i < this.gastos.length; i++) {
+           if (this.gastos[i].gastos.length > 0) {
+             this.labels.push(this.gastos[i].descripcion)
+             this.data.push(this.gastos[i].gastos.length)
+           }
+           if (i == this.gastos.length - 1) {
+             console.log('labels', this.labels)
+             console.log('data', this.data)
+             await this.destruirDashboard();
+             await this.cargarGRaficos();
+           }     
+         }
+        }
+  
+  
+  
+  
+      }
+    }
+
  
-    if(gastosUsuario.length == 0){
+    if( gastosSinAnticipo.length  == 0 || gastosSinAnticipo.length == 0){
       this.alertasService.loadingDissmiss();
     }
-    console.log('gastosgastos', gastosUsuario)
-      this.gastos.forEach((viatico, index) =>{
-        viatico.totalColones = 0;
-        viatico.totalDolares = 0;
-        if(index == this.gastos.length -1){
-         
-     if(this.anticiposService.vistaAnticipo){
-      gastosUsuario.forEach((gasto: GastoConAnticipo, index2) => {
-        let g = this.gastos.findIndex(ga => ga.id == gasto.iD_TIPO_GASTO);
-        if(g >=0){
-          this.totalColones += gasto.monto
-          this.gastos[g].totalColones += gasto.monto
-          this.gastos[g].gastos.push(gasto)
-        }
-
-        if(index2 == gastosUsuario.length -1){
-          this.alertasService.loadingDissmiss();
-        }
-      })
-     }else{
-      gastosUsuario.forEach((gasto:GastoSinAnticipo, index2) => {
   
-
-        console.log(gasto, 'gasto')
-        let g = this.gastos.findIndex(ga => ga.id == gasto.iD_TIPO_GASTO);
-        if(g >=0){
-         if(gasto.moneda == '¢'){
-          this.totalColones += gasto.monto
-          this.gastos[g].totalColones += gasto.monto
-         }else{
-          this.totalDolares += gasto.monto
-          this.gastos[g].totalDolares += gasto.monto
-         }
+       
+         
+    
+        
      
-          this.gastos[g].gastos.push(gasto)
-        }
-
-        if(index2 == gastosUsuario.length -1){
-          this.alertasService.loadingDissmiss();
-        }
-      })
-     }
-        }
-      })
 
       if(this.anticiposService.vistaAnticipo){
   

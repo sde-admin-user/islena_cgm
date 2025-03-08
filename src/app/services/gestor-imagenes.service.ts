@@ -5,6 +5,7 @@ import { AlertasService } from './alertas.service';
 import { Filesystem, Directory } from '@capacitor/filesystem';
 import { LoadingController, Platform, ToastController, ModalController, AlertController, ActionSheetController, ActionSheetButton } from '@ionic/angular';
 import { Camera, CameraResultType, CameraSource, Photo } from '@capacitor/camera';
+import { DetalleImagenPage } from '../pages/detalle-imagen/detalle-imagen.page';
 // npm i @capacitor/camera --save --dev
 // npm install @capacitor/filesystem --save --dev
 let IMAGE_DIR = null;
@@ -102,7 +103,7 @@ imageURL =  "https://dev-coding.com/FUTPLAY_APIS_HOST/PerfilUsuarioUploads/Nelso
         icon:'camera-outline',
         handler:  async () =>{
          await  this.selectImage('camera','camera', false);
-        // this.actionSheetCtrl.dismiss();
+    
         }
        
        },
@@ -111,7 +112,7 @@ imageURL =  "https://dev-coding.com/FUTPLAY_APIS_HOST/PerfilUsuarioUploads/Nelso
         icon:'images-outline',
         handler:  async () =>{
            await  this.selectImage('photos','photos', false);
-           //this.actionSheetCtrl.dismiss();
+         
         }
        
        },
@@ -147,7 +148,18 @@ imageURL =  "https://dev-coding.com/FUTPLAY_APIS_HOST/PerfilUsuarioUploads/Nelso
  
  
 
-
+    async gestorAdjuntos() {
+      const modal = await this.modalCtrl.create({
+        component: DetalleImagenPage,
+        mode: 'md',
+      })
+  
+      await modal.present();
+      const { data } = await modal.onDidDismiss();
+      if (data != undefined) {
+      
+      }
+    }
 
   async selectImage(source:string, location:string, newElement:boolean) {
     IMAGE_DIR = location;
@@ -345,6 +357,7 @@ async deleteImage(file: LocalFile) {
       path: file.path
   });
   this.images = [];
+  this.modalCtrl.dismiss(true)
   this.loadFiles();
  // this.presentToast('Archivo Removido');
 }

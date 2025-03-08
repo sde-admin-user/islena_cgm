@@ -24,7 +24,7 @@ export class EmailService {
     
     if(!environment.prdMode){
     
-      test = '_' + environment.TestURL;
+      test = '' + environment.TestURL;
     
     }
     
@@ -43,8 +43,8 @@ private postEmailApi (email:email){
         'Access-Control-Allow-Origin': '*'
     }
   };
- console.log('URL post lineas: ', URL);
- console.log('JSON Lineas:', JSON.stringify(email));
+  console.log('postemail',URL)
+ 
   return this.http.post( URL, JSON.stringify(email), options );
 }
 

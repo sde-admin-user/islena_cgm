@@ -83,6 +83,10 @@ export class AnticiposService {
     const URL = this.getIRPURL(environment.getVistaUsuarioLineaAnticipo, `${usuario}`);
     return this.http.get<anticiposLineasView[]>(URL);
   }
+  getUsuarioAnticiposHistorial(usuario: string) {
+    const URL = this.getIRPURL(environment.getVistaUsuarioLineaAnticipoHistorial, `${usuario}`);
+    return this.http.get<anticiposLineasView[]>(URL);
+  }
 
   getvistaAnticipoReferencia(referencia) {
     let URL = this.getIRPURL(environment.getVistaAnticipoReferencia, ``);
@@ -91,7 +95,7 @@ export class AnticiposService {
   }
 
    
-  getUsuarioGastosAnticipoTipo(usuario: string, anticipo: number, tipo: number) {
+  getUsuarioGastosAnticipoTipo(usuario: string, anticipo: number, tipo: string) {
     const URL = this.getIRPURL(environment.getGastosConAnticipoTipo, `${anticipo}&tipo=${tipo}`);
     return this.http.get<GastoConAnticipo[]>(URL);
   }
@@ -119,7 +123,7 @@ export class AnticiposService {
   syncGetLineaUsuarioAnticipoBYId(id: number) {
     return this.getUsuarioLineaAnticipoID(id).toPromise();
   }
-  syncgetUsuarioGastosAnticipoTipo(usuario: string, anticipo: number, tipo: number) {
+  syncgetUsuarioGastosAnticipoTipo(usuario: string, anticipo: number, tipo: string) {
     return this.getUsuarioGastosAnticipoTipo(usuario, anticipo, tipo).toPromise();
   }
   syncPutAnticipoToPromise(anticipo: Anticipos) {
@@ -131,7 +135,10 @@ export class AnticiposService {
   syncGetUsuarioAnticiposRngoFecha(usuario: string, valor1: string) {
     return this.getUsuarioAnticiposRangoFecha(usuario, valor1).toPromise();
   }
-
+  syncGetUsuarioAnticiposHistorial(usuario: string) {
+    return this.getUsuarioAnticiposHistorial(usuario).toPromise();
+  }
+  
 syncGetVistaAnticipoReferenciaToPromise(referencia){
   return this.getvistaAnticipoReferencia(referencia).toPromise();
 }

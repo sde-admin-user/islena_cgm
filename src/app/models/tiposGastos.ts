@@ -4,4 +4,7 @@ export interface TiposGastos {
     descripcion: string;
     cuenta: string;
     imagen:string;
+    limitE_GASTO_PRIMARIO:number,
+    limitE_GASTO_SECUNDARIO:number,
+    limitE_GASTO_TERCIARIO:number
   }

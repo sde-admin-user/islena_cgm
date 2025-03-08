@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { AnticiposService } from 'src/app/services/anticipos.service';
 import { AlertasService } from '../../services/alertas.service';
 import { ModalController } from '@ionic/angular';
@@ -12,6 +12,7 @@ import { ControlGastosService } from 'src/app/services/control-gastos.service';
   styleUrls: ['./lista-anticipos.page.scss'],
 })
 export class ListaAnticiposPage implements OnInit {
+  @Input() historial:false
   today:Date = new Date();
   y = this.today.getFullYear();
   m = this.today.getMonth();
@@ -27,16 +28,31 @@ export class ListaAnticiposPage implements OnInit {
 
   ngOnInit() {
 this.alertasService.presentaLoading('Cargando datos...')
-    this.anticiposService.syncGetUsuarioAnticiposRngoFecha(this.usuariosService.usuario.usuario,new Date().toISOString()).then(anticipos =>{
-      this.alertasService.loadingDissmiss();
-      this.anticiposService.vistaAnticipos = anticipos;
-      console.log('anticipos',anticipos)
-       
-      
-        }, error =>{
-          this.alertasService.loadingDissmiss();
-          this.alertasService.message('SD1 Móvil','Lo sentimos algo salio mal..')
-        })
+if(this.historial){
+   
+  this.anticiposService.syncGetUsuarioAnticiposHistorial(this.usuariosService.usuario.usuario).then(anticipos =>{
+    this.alertasService.loadingDissmiss();
+    this.anticiposService.vistaAnticipos = anticipos;
+    console.log('anticipos',anticipos)
+     
+    
+      }, error =>{
+        this.alertasService.loadingDissmiss();
+        this.alertasService.message('SD1 Móvil','Lo sentimos algo salio mal..')
+      })
+}else{
+  this.anticiposService.syncGetUsuarioAnticiposRngoFecha(this.usuariosService.usuario.usuario,new Date().toISOString()).then(anticipos =>{
+    this.alertasService.loadingDissmiss();
+    this.anticiposService.vistaAnticipos = anticipos;
+    console.log('anticipos',anticipos)
+     
+    
+      }, error =>{
+        this.alertasService.loadingDissmiss();
+        this.alertasService.message('SD1 Móvil','Lo sentimos algo salio mal..')
+      })
+}
+    
 
 
   }

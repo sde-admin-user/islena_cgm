@@ -33,7 +33,7 @@ actualizarNotificacion(fNotificaciones:NgForm){
   this.notificacionesService.syncPutNotificacionToPromise(this.notificacion).then(resp =>{
     this.alertasService.loadingDissmiss()
     this.modalCtrl.dismiss(true);
-    this.alertasService.message('SD1', 'Notificacion recibida!..')
+    this.alertasService.message('SD1 Móvil', 'Notificacion recibida!..')
   }, error =>{
     this.alertasService.loadingDissmiss()
   })

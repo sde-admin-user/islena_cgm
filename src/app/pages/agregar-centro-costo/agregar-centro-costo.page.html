@@ -1,0 +1,48 @@
+
+<ion-header mode="ios" class="ion-no-border">
+  <ion-toolbar mode="md">
+   <ion-button slot="start" (click)="regresar()" fill="clear">
+     <ion-icon size="large" name="close-outline"></ion-icon>
+   </ion-button>
+    <ion-title>Agregar Centro Costo</ion-title>
+  </ion-toolbar>
+</ion-header>
+<ion-content  >
+  <form id="form"   #fRegistroGasto="ngForm">
+    <ion-grid>
+      <ion-row>
+        <ion-col size="12">
+          <ion-item>
+            <ion-label>Compania</ion-label>
+            <ion-select     name="coD_COMPANIA" [(ngModel)]="centro.coD_COMPANIA"   placeholder="Seleccionar">
+              <ion-select-option value="ISLENA">ISLENA</ion-select-option>
+            </ion-select>
+          </ion-item>
+        </ion-col>
+
+        <ion-col size="12">
+
+   <ion-item>
+    <ion-label   >Centro Costo</ion-label>
+    <ion-input
+    name="centrO_COSTO"
+    type="text"
+    label="Centro Costo"
+    [(ngModel)]="centro.centrO_COSTO"
+  ></ion-input>
+   </ion-item>
+        </ion-col>
+
+
+      </ion-row>
+    </ion-grid>
+  </form>
+</ion-content>
+<ion-footer class="ion-no-border">
+  <ion-toolbar>
+    <ion-button mode="ios" (click)="crear()" class="ion-margin" type="submit" expand="block" >
+      Registrar Centro Costo
+    </ion-button>
+
+  </ion-toolbar>
+</ion-footer>

@@ -1,53 +1,37 @@
 <ion-app>
-  <ion-split-pane contentId="main-split">
-    <ion-menu  [ngClass]="configuracionesService.menu   ? 'expand-menu' :'menu-hide'"
-      contentId="main-content" type="overlay" menuId="myMenu">
-      <ion-header class="ion-no-border">
-        <ion-toolbar >
-          <ion-thumbnail>
-            <img src="assets/coris.png" />
-          </ion-thumbnail>
-        </ion-toolbar>
-      </ion-header>
-      <ion-content >
-       
-          <ion-menu-toggle button auto-hide="true" *ngFor="let p of appPages; let i = index">
+  <ion-menu
+    [ngClass]="configuracionesService.menu   ? 'expand-menu' :'menu-hide'"
+    contentId="main-content-inicio"
+    type="overlay"
+    menuId="myMenu"
+  >
+    <ion-header class="ion-no-border ion-padding">
+      <ion-toolbar class="ion-text-center">
+        <img class="logo" src="assets/islena.png" />
+      </ion-toolbar>
+    </ion-header>
+    <ion-content>
+      <ion-menu-toggle
+        button
+        auto-hide="true"
+        *ngFor="let p of appPages; let i = index"
+      >
+        <ion-item (click)="menuAction(p.url)" button>
+          <ion-icon
+            slot="start"
+            [ios]="p.icon + '-outline'"
+            [md]="p.icon + '-sharp'"
+          ></ion-icon>
 
-            <ion-item  (click)="menuAction(p.url)" button >
-              <ion-icon slot="start" [ios]="p.icon + '-outline'" [md]="p.icon + '-sharp'"></ion-icon>
-  
-              <ion-label style="color:black" >{{ p.title }}</ion-label>
-            </ion-item>
+          <ion-label style="color: black">{{ p.title }}</ion-label>
+        </ion-item>
+      </ion-menu-toggle>
+    </ion-content>
+  </ion-menu>
 
-            
-         
-          </ion-menu-toggle>
-  
-
-      
-    
-
-
-      </ion-content>
-
-    </ion-menu>
-
-
-   
-      <div id="main-split"  >
-    
-        <ion-router-outlet id="main-content">
-    
-    
-    
-        </ion-router-outlet>
- 
-      </div>
-  
-    
- 
-  
-
-  </ion-split-pane>
-
+  <div id="main-split" style="background-color: aquamarine; height: 100%">
+    <ion-content>
+      <ion-router-outlet id="main-content-inicio"> </ion-router-outlet>
+    </ion-content>
+  </div>
 </ion-app>

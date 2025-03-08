@@ -1,5 +1,5 @@
-<div class="form-field">
-  <label [ngClass]="focused ? 'label-focused' : ''">{{label}}</label>
-  <input   [readonly]="readonly"  name="name"   [value]="ngModel"   [type]="!showPass ? 'text' : type " (change)="changeText($event)"   (focus)="focused = true" (blur)="onBlur($event)" />
-  <ion-icon *ngIf="type == 'password'"  item-right name="{{showPass ? 'eye' : 'eye-off'}}" (click)="showPass=!showPass"></ion-icon>
-</div>
+<ion-item >
+  <ion-label position="floating"  >{{label}}</ion-label>
+  <ion-input mode="md" [readonly]="readonly" name="name" [(ngModel)]="ngModel" [type]="showPass ? 'text' : type" (ionChange)="changeText($event)"   (ionBlur)="onBlur($event)"></ion-input>
+  <ion-icon slot="end" *ngIf="type == 'password'" name="{{showPass ? 'eye' : 'eye-off'}}" (click)="showPass=!showPass"></ion-icon>
+</ion-item>

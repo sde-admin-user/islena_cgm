@@ -22,7 +22,7 @@ export class LineasAnticiposService {
      monto: null,
      utilizado: null,
      restante: null,
-     excedentes :null,
+     excedente :null,
      estatus:null
 
   }

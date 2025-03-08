@@ -1,0 +1,119 @@
+ 
+<ion-header mode="ios" class="ion-no-border">
+  <ion-toolbar mode="md">
+   <ion-button slot="start" (click)="regresar()" fill="clear">
+     <ion-icon size="large" name="close-outline"></ion-icon>
+   </ion-button>
+   <ion-title>Editar Gasto</ion-title>
+   <ion-avatar *ngIf="tipoGasto" slot="end">
+     <img [src]="tipoGasto.imagen" />
+   </ion-avatar>
+  </ion-toolbar>
+  
+ </ion-header>
+ <ion-content class="ion-padding">
+  
+   <form id="form" (ngSubmit)="actualziarGasto(fRegistroGasto)" #fRegistroGasto="ngForm">
+  
+<ion-grid   >
+  <ion-row>
+  
+    <ion-col size="12">
+      <app-input [readonly]="readonly"  (click)="calendarioPopOver()"  name="fecha" type="text" label="Fecha" ngModel="{{nuevoGasto.fecha | date}}"></app-input>
+ 
+    </ion-col>
+
+    <ion-col size="12">
+      <app-input (ionChange)="actualizarTiposGastos(fRegistroGasto)"   [readonly]="readonly" (click)="tiposGastosModal()" name="tipoGasto" type="text" label="Tipo Gasto" ngModel="{{tipoGasto ? tipoGasto.descripcion : ''}}"></app-input>
+ 
+    </ion-col>
+
+    <ion-col size="12">
+      
+     <app-input   name="proveedor" type="text" label="Proveedor" ngModel="{{nuevoGasto.proveedor}}"></app-input>
+ 
+    </ion-col>
+
+
+    <ion-col size="12">
+        
+   <app-input   name="monto" type="number" label="Monto" ngModel="{{nuevoGasto.monto}}"></app-input>
+    </ion-col>
+
+
+    <ion-col size="12">
+      <app-input (ngModelChange)="percentageToMoney(fRegistroGasto)"   name="porcentajeIVA" type="number" label="Porcentaje IVA" ngModel="{{nuevoGasto.porcentajeiva}}"></app-input>
+      
+    </ion-col>
+    <ion-col size="12">
+
+      <app-input   (ngModelChange)="moneyToPercentage(fRegistroGasto)"   name="montoIVA" type="iva" label="Monto IVA" ngModel="{{nuevoGasto.montoiva}}"></app-input>
+    </ion-col>
+
+
+    <ion-col size="12">
+      <app-input   name="descripcion" type="text" label="Detalle" ngModel="{{nuevoGasto.descripcion}}"></app-input>
+    </ion-col>
+
+
+
+        <ion-col size="12">
+          <app-input [readonly]="readonly"  (click)="adjuntarImagen()"  name="file" type="text" label="Adjunto" ngModel="{{file}}"></app-input>
+    </ion-col>
+    <ion-col size="12" *ngIf="gestorImagenesService.images.length > 0">
+      <ion-toolbar color="any" style="background-color: #fff;">
+      <h4 slot="start">Adjunto</h4>
+      <ion-fab-button slot="end"  (click)="borrarAdjunto()" *ngIf="gestorImagenesService.images.length > 0" size="small" color="danger">
+        <ion-icon name="trash-outline"></ion-icon>
+      </ion-fab-button>
+    </ion-toolbar>
+    </ion-col>
+    <ion-col size="12" *ngIf="gestorImagenesService.images.length > 0">
+      <img    src="{{gestorImagenesService.images[0].data}}" alt="">
+
+    </ion-col>
+
+    <ion-col size="12">
+      <app-button  label="Editar Gasto Con Anticipo"></app-button>
+    </ion-col>
+
+
+
+    <ion-col size="12">
+      <app-icon-button  (click)="deleteGastoConAnticipo()" icon="trash" label="Eliminar Gasto"></app-icon-button>
+    </ion-col>
+  </ion-row>
+
+
+</ion-grid>
+     
+ 
+     
+  
+    
+  
+  
+ 
+ 
+ 
+ 
+
+ 
+ 
+ 
+ 
+ 
+ 
+  
+ 
+   
+    
+ 
+   
+   </form>
+ 
+   
+ </ion-content>
+ 
+  
+  

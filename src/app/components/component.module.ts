@@ -1,5 +1,5 @@
 import { NgModule } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { CommonModule, LowerCasePipe } from '@angular/common';
 import { IonicModule } from '@ionic/angular';
 import { RouterModule } from '@angular/router';
 import { PiePaginaComponent } from './pie-pagina/pie-pagina.component';
@@ -32,7 +32,8 @@ import { PiePaginaInicioComponent } from './pie-pagina-inicio/pie-pagina-inicio.
     RouterModule,
     NgChartsModule,
     ReactiveFormsModule,
-    FormsModule
+    FormsModule,
+    LowerCasePipe
   ],
   exports: [
     PiePaginaComponent,

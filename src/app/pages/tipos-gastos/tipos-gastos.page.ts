@@ -7,6 +7,8 @@ import { NuevoGastoSinAnticipoPage } from '../nuevo-gasto-sin-anticipo/nuevo-gas
 import { TiposGastosService } from 'src/app/services/tipos-gastos.service';
 import { TiposGastos } from 'src/app/models/tiposGastos';
 import { ControlGastosService } from 'src/app/services/control-gastos.service';
+import { CompaniasService } from 'src/app/services/companias.service';
+import { cuentasGastos } from 'src/app/models/cuentsaGastos';
 
 @Component({
   selector: 'app-tipos-gastos',
@@ -14,17 +16,22 @@ import { ControlGastosService } from 'src/app/services/control-gastos.service';
   styleUrls: ['./tipos-gastos.page.scss'],
 })
 export class TiposGastosPage implements OnInit {
+  @Input() compania:string;
+   gastos:cuentasGastos[] =  []
 constructor(
 public alertasService: AlertasService,
 public modalCtrl:ModalController,
 public anticiposService: AnticiposService,
 public tiposGastosService:TiposGastosService,
-public controlGastosService:ControlGastosService
+public controlGastosService:ControlGastosService,
+public companiasService:CompaniasService
 
 
   ) { }
 
-  ngOnInit() {
+async   ngOnInit() {
+    this.gastos =  await this.companiasService.syncGetCompaniaCuentaGastos(this.compania);
+   
 
   }
 
@@ -32,9 +39,10 @@ public controlGastosService:ControlGastosService
     this.modalCtrl.dismiss();
   }
 
-  retornarValor(tipoGasto:TiposGastos){
+  retornarValor(tipoGasto:cuentasGastos){
  
-  this.tiposGastosService.tipo = tipoGasto
+  this.tiposGastosService.tipo = tipoGasto;
+  console.log(tipoGasto)
   this.modalCtrl.dismiss();
   }
 

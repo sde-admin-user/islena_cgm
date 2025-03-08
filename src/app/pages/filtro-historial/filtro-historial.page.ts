@@ -157,6 +157,9 @@ if(!this.anticipo){
       component: ListaAnticiposPage,
       mode: 'ios',
       initialBreakpoint: 0.55,
+      componentProps:{
+historial:true
+      },
       breakpoints: [0, 0.25, 0.5, 0.75]
     })
 

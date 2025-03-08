@@ -16,7 +16,7 @@
 @import "~@ionic/angular/css/normalize.css";
 @import "~@ionic/angular/css/structure.css";
 @import "~@ionic/angular/css/typography.css";
-@import '~@ionic/angular/css/display.css';
+@import "~@ionic/angular/css/display.css";
 
 /* Optional CSS utils that can be commented out */
 @import "~@ionic/angular/css/padding.css";
@@ -24,44 +24,203 @@
 @import "~@ionic/angular/css/text-alignment.css";
 @import "~@ionic/angular/css/text-transformation.css";
 @import "~@ionic/angular/css/flex-utils.css";
-*{
+* {
   font-family: 'Roboto', sans-serif;
-  
+  box-sizing: border-box;
 }
 .scroll-content {
-    padding-bottom: 0 !important;
- }
-   
- ion-modal#example-modal .wrapper {
-    margin-bottom: 10px;
-  }
+  padding-bottom: 0 !important;
+}
 
-  ion-alert.custom-alert {
-    --backdrop-opacity: 0.7;
+ion-modal#example-modal .wrapper {
+  margin-bottom: 10px;
+}
+
+ion-alert.custom-alert {
+  --backdrop-opacity: 0.7;
+}
+
+.custom-alert .alert-button-group {
+  padding: 8px;
+}
+
+button.alert-button.alert-button-confirm {
+  background-color: var(--ion-color-success);
+  color: var(--ion-color-success-contrast);
+  border-radius: 10px;
+  width: 80%;
+  margin-bottom: 0.5rem;
+}
+button.alert-button.alert-button-cancel {
+  background-color: var(--ion-color-danger);
+  color: var(--ion-color-danger-contrast);
+  border-radius: 10px;
+  width: 80%;
+  margin-bottom: 0.5rem;
+}
+.ios .custom-alert button.alert-button {
+  border: 0.55px solid rgba(var(--ion-text-color-rgb, 0, 0, 0), 0.2);
+}
+ion-footer {
+  --background: white;
+  background: white;
+}
+ion-content {
+  // --background: #cdcdcd; // O el color de fondo de la imagen.
+}
+.body {
+  // --background: #f4f5f8; // O el color de fondo de la imagen.
+  max-width: 500px;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+ion-modal {
+  --border-radius: 0px !important;
+  .modal-wrapper {
+    --background: rgba(44, 39, 45, 0.2);
   }
-  
-  .custom-alert .alert-button-group {
-    padding: 8px;
+  --backdrop-opacity: 0.8 !important;
+  align-items: start;
+  justify-content: center;
+  &::part(content) {
+    position: fixed;
+    width: 100%;
   }
-  
-  button.alert-button.alert-button-confirm {
-    background-color: var(--ion-color-success);
-    color: var(--ion-color-success-contrast);
-    border-radius: 10px;
-    width: 80%;
-    margin-bottom: 0.5rem;
+}
+
+ion-modal.ui-modal {
+  &::part(content) {
+    height: 100vh;
   }
-  button.alert-button.alert-button-cancel {
-    background-color: var(--ion-color-danger);
-    color: var(--ion-color-danger-contrast);
-    border-radius: 10px;
-    width: 80%;
-    margin-bottom: 0.5rem;
-  }
-  .ios .custom-alert button.alert-button {
-    border: 0.55px solid rgba(var(--ion-text-color-rgb, 0, 0, 0), 0.2)
-  }
- ion-footer{
-  --background:white;
-  background:white;
- }
+}
+
+ion-popover::part(content) {
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+}
+
+// new
+
+// How to avoid "-internal-autofill-selected" style to be applied to input fields in Chrome
+/* Remove Chrome autofill styles */
+input:-webkit-autofill,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:active {
+  transition: background-color 0s 9999s !important;
+  -webkit-text-fill-color: #555 !important;
+  transition: -webkit-text-fill-color 9999s;
+}
+
+ion-select[disabled] {
+  opacity: 1 !important; /* Restaura la opacidad completa */
+}
+
+ion-select[disabled]::part(text) {
+  color: inherit; /* Restaura el color del texto */
+}
+
+// inputs, select
+
+.form-group {
+  margin-bottom: 1rem;
+}
+
+.label {
+  display: block;
+  color: #333;
+  margin-bottom: 14px;
+  margin-left: 5px;
+}
+label {
+  text-transform: lowercase !important;
+}
+label:first-letter {
+  text-transform: capitalize;
+}
+.input,
+.textarea {
+  display: block;
+  width: 100%;
+  padding: 0.5rem;
+  font-size: 1rem;
+  font-weight: 400;
+  color: #555;
+  border: 1px solid #ddd;
+  border-radius: 0.5rem;
+  // background-color: #f5f5f5;
+  transition: border-color 0.3s ease;
+  text-indent: 5px;
+  margin-bottom: 8px;
+}
+
+.textarea {
+  height: 80px;
+  display: block;
+  width: 100%;
+  font-size: 1rem;
+  font-weight: 400;
+  color: #555;
+  border: 1px solid #ddd;
+  border-radius: 0.5rem;
+  // background-color: #f5f5f5;
+  transition: border-color 0.3s ease;
+  text-indent: 5px;
+  margin-bottom: 8px;
+}
+.select {
+  width: 100%;
+  font-size: 1rem;
+  font-weight: 400;
+  color: #555;
+  border: 1px solid #ddd;
+  border-radius: 0.5rem;
+  // background-color: #f5f5f5;
+  transition: border-color 0.3s ease;
+  text-indent: 5px;
+  margin-bottom: 8px;
+  padding-right: 10px;
+}
+
+.select:focus {
+  outline: none;
+  border-color: #0984e3;
+}
+.input:focus,
+.textarea:focus {
+  outline: none;
+  border-color: #0984e3;
+}
+.has-focus {
+  outline: none;
+  border-color: #0984e3;
+}
+ion-text {
+  display: block;
+  margin-left: 4px;
+  margin-top: 0.5rem;
+  margin-bottom: 16px;
+}
+.padding-top {
+  padding-top: 10px;
+}
+.padding-bottom {
+  padding-bottom: 10px;
+}
+
+/* This targets the floating label within an ion-item, which is more specific */
+.sc-ion-label-md-h .sc-ion-label-md-s .md .label-floating .hydrated {
+  font-size: 16px !important;
+}
+
+/* Or target the inner label specifically */
+.sc-ion-label-md-h .sc-ion-label-md-s .md .label-floating .hydrated {
+  font-size: 16px !important;
+}
+ion-footer ion-toolbar {
+  --background: #fff;
+}

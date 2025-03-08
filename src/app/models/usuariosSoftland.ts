@@ -1,9 +1,15 @@
 export interface UsuariosSoftland {
-    usuario: string;
-    nombre:  string;
-    clave:    string;
-    cia:    string;
-    correO_ELECTRONICO:string;
-    centrO_COSTO:string;
+   id: number;
+   usuario: string;
+   web:boolean;// new
+   aprobador:boolean;// new
+   nombre: string;
+   departamento: string; // new
+   clave: string;
+   correo: string;
+   estatus: boolean;
+   apellido: string;
+   fecha: Date;
+   seleccionado: boolean
   }
   

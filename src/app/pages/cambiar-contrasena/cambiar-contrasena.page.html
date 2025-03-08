@@ -1,0 +1,43 @@
+
+<ion-content class="ion-padding">
+
+
+  <form id="form" (ngSubmit)="cambiarContrasena(fCambiarContrasena)" #fCambiarContrasena="ngForm">
+    <ion-grid>
+      <ion-row>
+        <ion-col size="12">
+          <ion-thumbnail>
+            <img  src="assets/reset-password.svg" alt="">
+          </ion-thumbnail>
+        </ion-col>
+        <ion-col size="12">
+          <h2>Cambiar contraseña,</h2>
+          <h3>Deseo cambiar mi contraseña!.</h3>
+
+
+        </ion-col>
+        <ion-col size="12">
+      
+          <app-input label="Contraseña"  name="Contrasena" type="password" ngModel="{{Contrasena}}" placeholder="Ingrese su contraseña"></app-input>
+          <app-input label="Confirmar Contraseña"   name="ConfirmarContrasena" type="password" ngModel="{{ConfirmarContrasena}}" placeholder="Confirme su contraseña"></app-input>
+      <ion-button  type="submit" expand="block"  >
+        Cambiar contraseña
+      </ion-button>
+
+        </ion-col>
+     
+ 
+ 
+      </ion-row>
+    </ion-grid>
+
+
+  </form>
+
+</ion-content>
+ <ion-footer class="ion-no-border">
+  <ion-toolbar>
+    <p class="footer-text">Página principal, <a routerLink="/inicio-sesion">Regresar</a></p>
+  
+  </ion-toolbar>
+ </ion-footer>

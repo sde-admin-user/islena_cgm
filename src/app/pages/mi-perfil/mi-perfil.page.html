@@ -1,42 +1,89 @@
- 
-<ion-header class="ion-no-border">
-  <ion-toolbar>
-   <ion-button slot="start" (click)="regresar()" fill="clear">
-     <ion-icon size="large" name="close-outline"></ion-icon>
-   </ion-button>
-   <ion-title>Mi Perfil</ion-title>
- 
+<ion-header mode="ios" class="ion-no-border">
+  <ion-toolbar mode="md">
+    <ion-button slot="start" (click)="regresar()" fill="clear">
+      <ion-icon size="large" name="close-outline"></ion-icon>
+    </ion-button>
+    <ion-title>Mi Perfil</ion-title>
   </ion-toolbar>
-  
- </ion-header>
- <ion-content class="ion-padding">
-  
-   <form id="form"  #fUsuario="ngForm">
-  <ion-avatar style="display: block;margin: 0 auto; height: 14rem;width: 14rem;margin-top: 1rem;margin-bottom: 1rem;">
-    <img src="assets/icon/user.svg" />
-  </ion-avatar>
+</ion-header>
+<ion-content >
+  <form id="form" #fUsuario="ngForm">
+    <ion-avatar
+      style="
+        display: block;
+        margin: 0 auto;
+        height: 14rem;
+        width: 14rem;
+        margin-top: 2rem;
+        margin-bottom: 1rem;
+      "
+    >
+      <img src="assets/icon/user.svg" />
+    </ion-avatar>
 
- 
+    <ion-grid>
+      <ion-row>
+        <ion-col size="12">
+          <ion-item>
+            <ion-label>Nombre</ion-label>
 
+            <ion-input
+              [readonly]="readonly"
+              name="nombre"
+              type="text"
+              ngModel="{{usuariosService.usuario.nombre}}"
+            ></ion-input>
+          </ion-item>
 
-    <app-input [readonly]="readonly"  name="nombre" type="text" label="Nombre" ngModel="{{usuariosService.usuario.nombre}}"></app-input>
- 
-     
-    <app-input [readonly]="readonly"  name="cia" type="text" label="Compañia" ngModel="{{usuariosService.usuario.cia}}"></app-input>
-    <app-input   name="centroCosto" type="text" label="Centro Costo" ngModel="{{usuariosService.usuario.centrO_COSTO}}"></app-input>
-   
-     <app-input [readonly]="readonly"  name="usuario" type="text" label="Usuario" ngModel="{{usuariosService.usuario.usuario}}"></app-input>
+          <ion-item>
+            <ion-label>Centro Costo</ion-label>
 
- 
-     <app-input [readonly]="readonly"  name="correo" type="text" label="Correo" ngModel="{{usuariosService.usuario.correO_ELECTRONICO}}"></app-input>
+            <ion-input
+              [readonly]="readonly"
+              name="centroCosto"
+              type="text"
+              ngModel="{{usuariosCentroCostosService.centroCosto.centrO_COSTO}}"
+            ></ion-input>
+          </ion-item>
 
-  
-     <app-button (click)="regresar()"  label="Cerrar Perfil"></app-button>
-     
-   </form>
- 
-   
- </ion-content>
- 
-  
-  
+          <ion-item>
+            <ion-label>Usuario</ion-label>
+
+            <ion-input
+              [readonly]="readonly"
+              name="usuario"
+              type="text"
+              ngModel="{{usuariosService.usuario.usuario}}"
+            ></ion-input>
+          </ion-item>
+
+          <ion-item>
+            <ion-label>Correo</ion-label>
+
+            <ion-input
+              [readonly]="readonly"
+              name="correo"
+              type="text"
+              label="Correo"
+              ngModel="{{usuariosService.usuario.correo}}"
+            ></ion-input>
+          </ion-item>
+        </ion-col>
+        <ion-col size="12"></ion-col>
+      </ion-row>
+    </ion-grid>
+  </form>
+</ion-content>
+
+<ion-footer class="ion-no-border">
+  <ion-toolbar>
+    <ion-button
+      class="ion-margin"
+      mode="ios"
+      (click)="regresar()"
+      expand="block"
+    >
+      Cerrar Perfil
+    </ion-button>
+  </ion-toolbar>
+</ion-footer>

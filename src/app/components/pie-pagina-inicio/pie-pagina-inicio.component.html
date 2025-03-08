@@ -1,40 +1,34 @@
- 
-  <ion-footer>
-    <ion-toolbar  >
-  
-      <ion-segment  [(ngModel)]="configuracionesService.segment "   mode="md"    >
-   
-  
-        <ion-segment-button    (click)="menuAction('/inicio/mis-gastos','gastos')"  value="gastos" >
-  
-          <ion-icon name="wallet-outline"></ion-icon>
-          <ion-label>Gastos</ion-label>
-          
-  
-  
-        </ion-segment-button>
-  
-  
-   
-  
-         
-        <ion-segment-button value="estados"  (click)="menuAction('/inicio/estados-cuenta','estados')" >
-          <ion-icon name="card-outline"></ion-icon>
-       
-  
-          <ion-label>Estados</ion-label>
-        
-        </ion-segment-button>
-        <ion-segment-button value="historial" (click)="menuAction('/inicio/historial','historial')" >
-          <ion-icon name="calendar-outline"></ion-icon>
-        
-         
-      <ion-label>Historial</ion-label>
-        </ion-segment-button>
-   
-   
-         
-      </ion-segment>
-      
-    </ion-toolbar>
-  </ion-footer>
+<ion-footer>
+  <ion-toolbar>
+    <ion-segment
+      value="{{ getActiveSegment() }}"
+      style="--background: transparent; --indicator-color: #fab022"
+    >
+      <ion-segment-button
+        value="gastos"
+        (click)="menuAction('/inicio/mis-gastos', 'gastos')"
+      >
+        <ion-icon
+          [name]="router.url == '/inicio/mis-gastos' ? 'home' : 'home-outline'"
+          style="--color: #fab022"
+        ></ion-icon>
+      </ion-segment-button>
+
+      <ion-segment-button
+        value="historial"
+        (click)="menuAction('/inicio/historial', 'historial')"
+      >
+        <ion-icon
+          [name]="
+            router.url == '/inicio/historial' ? 'search' : 'search-outline'
+          "
+          style="--color: #fab022"
+        ></ion-icon>
+      </ion-segment-button>
+
+      <ion-segment-button value="youtube">
+        <ion-icon name="logo-youtube" color="danger"></ion-icon>
+      </ion-segment-button>
+    </ion-segment>
+  </ion-toolbar>
+</ion-footer>

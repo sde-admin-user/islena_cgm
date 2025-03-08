@@ -19,7 +19,7 @@ export class InputComponent  implements ControlValueAccessor{
   @Input() readonly:boolean= false;
   @Input() label: string = '';
   @Input() type = 'text'; // set default type be text
-  showPass:boolean = true;
+  showPass:boolean = false;
 public onChange!: Function;
   constructor(){
 

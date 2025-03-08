@@ -1,17 +1,22 @@
 import { NgModule } from '@angular/core';
 import { PreloadAllModules, Route, RouterModule, Routes, UrlSegment, CanLoad } from '@angular/router';
 import { IntroGuard } from './guards/intro.guard';
+import { SettingsGuard } from './guards/settings.guard';
 
 const routes: Routes = [
 
   {
     path: '',
-    redirectTo: 'inicio-sesion',
+    redirectTo: 'inicio',
     pathMatch: 'full'
   },
   {
     path: 'calendario-popover',
     loadChildren: () => import('./pages/calendario-popover/calendario-popover.module').then( m => m.CalendarioPopoverPageModule)
+  },
+  {
+    path: 'inicio',
+    loadChildren: () => import('./pages/inicio/inicio.module').then( m => m.InicioPageModule), canLoad: [SettingsGuard],
   },
   {
     path: 'inicio-sesion',
@@ -98,9 +103,31 @@ const routes: Routes = [
     path: 'filtro-historial',
     loadChildren: () => import('./pages/filtro-historial/filtro-historial.module').then( m => m.FiltroHistorialPageModule)
   },
+  {
+    path: 'centro-costo',
+    loadChildren: () => import('./pages/centro-costo/centro-costo.module').then( m => m.CentroCostoPageModule)
+  },
+  {
+    path: 'agregar-centro-costo',
+    loadChildren: () => import('./pages/agregar-centro-costo/agregar-centro-costo.module').then( m => m.AgregarCentroCostoPageModule)
+  },
+  {
+    path: 'crear-editar-solicitud',
+    loadChildren: () => import('./pages/crear-editar-solicitud/crear-editar-solicitud.module').then( m => m.CrearEditarSolicitudPageModule)
+  },
+  {
+    path: 'recuperar-contrasena',
+    loadChildren: () => import('./pages/recuperar-contrasena/recuperar-contrasena.module').then( m => m.RecuperarContrasenaPageModule)
+  },
  
- 
-   
+  {
+    path: 'cambiar-contrasena',
+    loadChildren: () => import('./pages/cambiar-contrasena/cambiar-contrasena.module').then( m => m.CambiarContrasenaPageModule)
+  },
+  {
+    path: 'detalle-imagen',
+    loadChildren: () => import('./pages/detalle-imagen/detalle-imagen.module').then( m => m.DetalleImagenPageModule)
+  }
 
 
 

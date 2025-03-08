@@ -38,6 +38,12 @@ export class SobrantesService {
         return this.http.get<Sobrantes[]>(URL);
     
       }
+      private getSobrantesUsuario(id:string){
+        let URL = this.getIRPURL(environment.getUsuarioSobrantes,id);
+            console.log('URL', URL)
+        return this.http.get<Sobrantes[]>(URL);
+    
+      }
      
       private getSobranteUsuarioRangoFecha(id:string,valor1:string,valor2:string, id_anticipo:string){
         let URL = this.getIRPURL(environment.getUsuarioSobrante,'');
@@ -89,6 +95,14 @@ export class SobrantesService {
       syncGetSobranteUsuarioToPromise(id:string){
         return this.getSobranteUsuario(id).toPromise();
       }
+
+      syncGetSobrantesUsuarioToPromise(id:string){
+        return this.getSobrantesUsuario(id).toPromise();
+      }
+
+       
+
+
       syncGetSobranteAnticipoUsuarioToPromise(id:string, referencia:string){
         return this.getSobranteAnticipoUsuario(id,referencia).toPromise();
       }

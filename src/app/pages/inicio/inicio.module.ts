@@ -7,9 +7,8 @@ import { IonicModule } from '@ionic/angular';
 import { InicioPageRoutingModule } from './inicio-routing.module';
 
 import { InicioPage } from './inicio.page';
-import { ComponentModule } from 'src/app/components/component.module';
 import { PipesModule } from 'src/app/pipes/pipes.module';
-import { NgChartsModule } from 'ng2-charts';
+ 
 
 @NgModule({
   imports: [
@@ -17,9 +16,7 @@ import { NgChartsModule } from 'ng2-charts';
     FormsModule,
     IonicModule,
     InicioPageRoutingModule,
-    ComponentModule,
-    PipesModule,
-     NgChartsModule
+    PipesModule
   ],
   declarations: [InicioPage]
 })

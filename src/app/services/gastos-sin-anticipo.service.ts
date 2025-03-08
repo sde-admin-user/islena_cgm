@@ -30,7 +30,7 @@ export class GastosSinAnticipoService {
     return this.http.get<GastoSinAnticipo[]>(URL);
 
   }
-  private getGastosSinAnticipoTipo(id: string , tipo: number, identificador: string) {
+  private getGastosSinAnticipoTipo(id: string , tipo: string, identificador: string) {
     let URL = this.getIRPURL(environment. getGastosSinAnticipoTipo, '');
     URL = URL +id + '&tipo=' + tipo+`&identificador=${identificador}`;
     console.log('URL', URL)
@@ -55,7 +55,7 @@ syncGetGastosSinAnticipoToPromise(id: string , estado: string, value1: string, v
   return this.getGastosSinAnticipo(id,estado,value1,value2).toPromise();
 }
 
-syncGetGastosSinAnticipoTipoToPromise(id: string , tipo: number, identificador: string){
+syncGetGastosSinAnticipoTipoToPromise(id: string , tipo: string, identificador: string){
 
   return this.getGastosSinAnticipoTipo(id,tipo,identificador).toPromise();
 }

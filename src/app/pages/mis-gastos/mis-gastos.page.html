@@ -1,5 +1,5 @@
  
-<ion-header mode="ios">
+<ion-header mode="ios" class="ion-no-border">
   <app-encabezado  titulo="SD1 Móvil"></app-encabezado>
   <ion-toolbar >
     <ion-label slot="start"  style="margin-left: 1rem;font-size: 1rem;"><strong>Mis Gastos</strong></ion-label>
@@ -19,127 +19,120 @@
    </ion-toolbar>
 </ion-header>
  
-<ion-content class="ion-padding">
+<ion-content >
 
  
 
 
 
 <ion-grid >
-  <ion-row>
-    
-
- 
-    <ion-col size="6" *ngIf="!anticiposService.vistaAnticipo">
-      {{controlGastosService.fechaInicioMes | date }}
-
-        </ion-col>
-        <ion-col size="6" *ngIf="!anticiposService.vistaAnticipo">
-         {{controlGastosService.fechaFinMes | date }}
-        </ion-col>
-    
-        <ion-col size="12" *ngIf="!anticiposService.vistaAnticipo">
-          Consumo :  {{ controlGastosService.totalColones    | colones }}  / {{ controlGastosService.totalDolares    | colones : 2 : '.' : ',' :  '$'}}
-        </ion-col>
-
-
-
-        <ion-col size="12" *ngIf="anticiposService.vistaAnticipo">
-          Anticipo :   {{anticiposService.vistaAnticipo.numerO_TRANSACCION  }}
-        </ion-col>
-        <ion-col size="6" *ngIf="anticiposService.vistaAnticipo">
-           {{anticiposService.vistaAnticipo.fechA_INICIAL | date }} 
-   
-            </ion-col>
-            <ion-col size="6" *ngIf="anticiposService.vistaAnticipo">
-              {{anticiposService.vistaAnticipo.fechA_FINAL | date }}
-            </ion-col>
-         
-        <ion-col size="4" *ngIf="anticiposService.vistaAnticipo">
-          Dispensado  
-        </ion-col>
-        <ion-col size="4" *ngIf="anticiposService.vistaAnticipo">
-          Consumido    
-        </ion-col>
-        <ion-col size="4" *ngIf="anticiposService.vistaAnticipo">
-          Restante    
-        </ion-col>
-       
-        <ion-col size="4" *ngIf="anticiposService.vistaAnticipo">
-            {{!anticiposService.vistaAnticipo ? 0 :  anticiposService.vistaAnticipo.monto     | colones : 2 : '.' : ',' :   anticiposService.anticipo ? anticiposService.anticipo.moneda : '¢' }} 
-        </ion-col>
-        <ion-col size="4" *ngIf="anticiposService.vistaAnticipo">
-             {{!anticiposService.vistaAnticipo ? 0 :  anticiposService.vistaAnticipo.utilizado     | colones : 2 : '.' : ',' :   anticiposService.anticipo ? anticiposService.anticipo.moneda : '¢' }}
-        </ion-col>
-        <ion-col size="4" *ngIf="anticiposService.vistaAnticipo">
-           {{!anticiposService.vistaAnticipo ? 0 :  anticiposService.vistaAnticipo.restante     | colones : 2 : '.' : ',' :   anticiposService.anticipo ? anticiposService.anticipo.moneda : '¢' }}
-        </ion-col>
-        <ion-col size="12" style="height:30vh;margin-top: 1rem;margin-bottom: 1rem;">
-          <canvas  id="barCanvas"  #barCanvas style="position: relative; height:30vh; width:100%"></canvas> 
-        </ion-col>
-  
-     
- 
- <ion-col size="12" *ngIf=" controlGastosService.totalColones > 0 || controlGastosService.totalDolares > 0 || anticiposService.vistaAnticipo &&  anticiposService.vistaAnticipo.utilizado > 0">
-  <ion-toolbar>
-    <ion-label slot="start"   style="margin-left: 1rem;font-size: 1rem;"><strong>Desglose</strong></ion-label>
-    <ion-chip    (click)="liquidaciones()" color="primary" mode="ios" outline="true" slot="end">
- 
-      <ion-label>Liquidaciones</ion-label>
-     
-    </ion-chip>
-  </ion-toolbar>
- </ion-col>
-    <ion-col size="12"  >
-
-      <ion-list >
-        <ng-template ngFor let-tipoGasto [ngForOf]="controlGastosService.gastos"
-  let-i="index" let-odd="odd" >
-  <ion-item  *ngIf="tipoGasto.totalColones > 0 || tipoGasto.totalDolares > 0"  (click)="detalle(tipoGasto)" button  lines="full">
-    <ion-grid >
-      <ion-row>
-        <ion-col size="4">
-          <img src="{{tipoGasto.imagen}}" alt="">
-        
-
-        </ion-col>
-        <ion-col size="8">
-
-          <ion-row>
-            <ion-col size="12">
-              <ion-label  > <strong>{{tipoGasto.descripcion}}</strong> </ion-label>
-            </ion-col>
-            <ion-col size="12">
-         
-               <ion-label >
-
-                <strong>{{tipoGasto.totalColones   | colones }}</strong>
-         <span *ngIf="!anticiposService.vistaAnticipo">
-          /
-          <strong>{{tipoGasto.totalDolares    | colones : 2 : '.' : ',' :  '$' }}</strong>
-         </span>
-               </ion-label>
-            </ion-col>
-          </ion-row>
-   
-        </ion-col>
-      </ion-row>
-    </ion-grid>
-  </ion-item>
-</ng-template>
-
-
-    
- 
-      </ion-list>
-     
+  <ion-row >
+    <ion-col size="12" class="ion-padding">
+      <canvas   id="doughnutCanvas"  #barCanvas  [ngStyle]="{'margin': controlGastosService.gastos.length > 0 ? '0 auto' : ''}"  ></canvas> 
     </ion-col>
+    
+         <ion-col size="12" *ngIf=" controlGastosService.totalColones > 0 || controlGastosService.totalDolares > 0 || anticiposService.vistaAnticipo &&  anticiposService.vistaAnticipo.utilizado > 0">
+          <ion-toolbar>
+            <ion-label slot="start"   style="margin-left: 1rem;font-size: 1rem;"><strong>Desglose</strong></ion-label>
+            <ion-chip    (click)="liquidaciones()" color="primary" mode="ios" outline="true" slot="end">
+         
+              <ion-label>Ver Gastos</ion-label>
+             
+            </ion-chip>
+          </ion-toolbar>
+         </ion-col>
+    
+     
+
+ <ion-col size="12">
+
+ 
+    
+ 
+ 
+     <table style="width: 100%; border-collapse: collapse;">
+      <tbody>
+        <!-- Conditional row for when 'anticiposService.vistaAnticipo' is NOT true -->
+        <tr   *ngIf="!anticiposService.vistaAnticipo">
+          <td>
+            <strong>Periodo</strong>
+          </td>
+          <td style="padding: 10px; text-align: left;">
+            {{ controlGastosService.fechaInicioMes | date }}
+          </td>
+          <td style="padding: 10px; text-align: right;">
+            {{ controlGastosService.fechaFinMes | date }}
+          </td>
+        </tr>
+        <tr *ngIf="!anticiposService.vistaAnticipo">
+          <td colspan="3" style="padding: 10px; text-align: center;">
+            Consumo: {{ controlGastosService.totalColones | colones }} / 
+            {{ controlGastosService.totalDolares | colones : '2' : '.' : ',' : '$' }}
+          </td>
+        </tr>
+        
+        <!-- Conditional rows for when 'anticiposService.vistaAnticipo' is true -->
+        <tr *ngIf="anticiposService.vistaAnticipo">
+          <td colspan="3" style="padding: 10px; text-align: left;">
+            Anticipo: {{ anticiposService.vistaAnticipo.numerO_TRANSACCION }}
+          </td>
+        </tr>
+        <tr *ngIf="anticiposService.anticipo">
+          <td colspan="3" style="padding: 10px; text-align: left;">
+            Empresa: <strong>     {{ anticiposService.anticipo.coD_COMPANIA }}</strong>
+          </td>
+        </tr>
+        <tr *ngIf="anticiposService.vistaAnticipo">
+          <td>
+            <strong>Periodo</strong>
+          </td>
+          <td style="padding: 10px; text-align: left;">
+            {{ anticiposService.vistaAnticipo.fechA_INICIAL | date }}
+          </td>
+          <td style="padding: 10px; text-align: right;">
+            {{ anticiposService.vistaAnticipo.fechA_FINAL | date }}
+          </td>
+        </tr>
+        <tr *ngIf="anticiposService.vistaAnticipo">
+          <td style="padding: 10px; text-align: left;">Dispensado</td>
+          <td style="padding: 10px; text-align: center;">Consumido</td>
+          <td style="padding: 10px; text-align: right;">Restante</td>
+        </tr>
+        <tr *ngIf="anticiposService.vistaAnticipo">
+          <td style="padding: 10px; text-align: left;">
+            {{ anticiposService.vistaAnticipo ? (anticiposService.vistaAnticipo.monto | colones : '2' : '.' : ',' : anticiposService.anticipo.moneda) : '¢0' }}
+          </td>
+          <td style="padding: 10px; text-align: center;">
+            {{ anticiposService.vistaAnticipo ? (anticiposService.vistaAnticipo.utilizado | colones : '2' : '.' : ','
+    : anticiposService.anticipo.moneda) : '¢0' }}
+    </td>
+    <td style="padding: 10px; text-align: right;">
+    {{ anticiposService.vistaAnticipo ? (anticiposService.vistaAnticipo.restante | colones : '2' : '.' : ',' : anticiposService.anticipo.moneda) : '¢0' }}
+    </td>
+    </tr>
+    <tr *ngIf="anticiposService.vistaAnticipo">
+    <td style="padding: 10px; text-align: left;">Excedentes</td>
+    <td colspan="2" style="padding: 10px; text-align: right;">
+    {{ anticiposService.vistaAnticipo ? (anticiposService.vistaAnticipo.excedente | colones : '2' : '.' : ',' : anticiposService.anticipo.moneda) : '¢0' }}
+    </td>
+    </tr>
+    
+      </tbody>
+    </table>
+  
+  
+   
+   </ion-col>
+  
  
  
   </ion-row>
 
  
 </ion-grid>
+
+ 
+
 </ion-content>
 
  <app-pie-pagina-inicio></app-pie-pagina-inicio>

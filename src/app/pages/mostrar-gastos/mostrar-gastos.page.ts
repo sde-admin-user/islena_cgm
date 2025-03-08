@@ -55,7 +55,7 @@ this.modalCtrl.dismiss();
     this.controlGastosService.fechaInicioS.setHours(0, 0, 0, 0)
     this.controlGastosService.fechaFinS.setHours(0, 0, 0, 0)
     let identificador = this.controlGastosService.fechaInicioMes.split('T')[0]+this.controlGastosService.fechaFinMes.split('T')[0];
-    this.gastosSinAnticipoService.syncGetGastosSinAnticipoTipoToPromise(this.usuariosService.usuario.usuario,this.tipo.id, identificador).then(gastos =>{
+    this.gastosSinAnticipoService.syncGetGastosSinAnticipoTipoToPromise(this.usuariosService.usuario.usuario,this.tipo.tipo, identificador).then(gastos =>{
       this.alertasService.loadingDissmiss()
       this.gastos = gastos;
       gastos.forEach(gasto =>{
@@ -68,7 +68,7 @@ this.modalCtrl.dismiss();
   }
   cargarDatos(){
     this.alertasService.presentaLoading('Cargando gastos...')
-  this.anticiposService.syncgetUsuarioGastosAnticipoTipo(this.usuariosService.usuario.usuario,this.anticiposService.vistaAnticipo.iD_LINEA,this.tipo.id).then(gastos =>{
+  this.anticiposService.syncgetUsuarioGastosAnticipoTipo(this.usuariosService.usuario.usuario,this.anticiposService.vistaAnticipo.iD_LINEA,this.tipo.tipo).then(gastos =>{
     this.gastos = gastos;
     this.alertasService.loadingDissmiss()
     gastos.forEach(gasto =>{
@@ -85,7 +85,8 @@ this.modalCtrl.dismiss();
     }
     const modal = await this.modalCtrl.create({
       component: this.anticiposService.vistaAnticipo ? EditarGastoPage : EditarGastoSinAnticipoPage,
-      mode:'ios',
+      mode:'md',
+      cssClass:'ui-modal',
       componentProps:{
         nuevoGasto
       }
@@ -94,25 +95,26 @@ this.modalCtrl.dismiss();
     const { data } = await modal.onDidDismiss();
 
     if (data != undefined) {
-      if(this.controlGastosService.accionGasto && this.anticiposService.vistaAnticipo){
-        this.anticiposService.syncgetUsuarioGastosAnticipoTipo(this.usuariosService.usuario.usuario,this.anticiposService.vistaAnticipo.iD_LINEA,this.tipo.id).then(gastos =>{
+      if(this.anticiposService.vistaAnticipo){
+        this.anticiposService.syncgetUsuarioGastosAnticipoTipo(this.usuariosService.usuario.usuario,this.anticiposService.vistaAnticipo.iD_LINEA,this.tipo.tipo).then(gastos =>{
           this.gastos = gastos;
           if(gastos.length == 0){
-            this.modalCtrl.dismiss(true)
+            this.alertasService.message('SD1 Móvil', 'No hay gastos para mostrar!..')
+            //this.modalCtrl.dismiss(true)
           }
           gastos.forEach(gasto =>{
             this.total += gasto.monto;
           })
          })
        }
-    if(this.controlGastosService.accionGasto && !this.anticiposService.vistaAnticipo){
+    if(!this.anticiposService.vistaAnticipo){
       this.controlGastosService.fechaInicioS.setHours(0, 0, 0, 0)
       this.controlGastosService.fechaFinS.setHours(0, 0, 0, 0)
       let identificador = this.controlGastosService.fechaInicioSemana.split('T')[0]+this.controlGastosService.fechaFinSemana.split('T')[0];
-      this.gastosSinAnticipoService.syncGetGastosSinAnticipoTipoToPromise(this.usuariosService.usuario.usuario,this.tipo.id, identificador).then(gastos =>{
+      this.gastosSinAnticipoService.syncGetGastosSinAnticipoTipoToPromise(this.usuariosService.usuario.usuario,this.tipo.tipo, identificador).then(gastos =>{
         this.gastos = gastos;
         if(gastos.length == 0){
-          this.modalCtrl.dismiss(true)
+          this.alertasService.message('SD1 Móvil', 'No hay gastos para mostrar!..')
         }
         gastos.forEach(gasto =>{
           this.total += gasto.monto;

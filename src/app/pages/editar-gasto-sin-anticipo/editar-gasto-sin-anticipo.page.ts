@@ -11,6 +11,7 @@ import { TiposGastosService } from 'src/app/services/tipos-gastos.service';
 import { UsuariosService } from 'src/app/services/usuarios.service';
 import { NgForm } from '@angular/forms';
 import { CompaniasService } from 'src/app/services/companias.service';
+import { UsuarioCentrosCostosService } from 'src/app/services/usuario-centros-costos.service';
 
 @Component({
   selector: 'app-editar-gasto-sin-anticipo',
@@ -25,6 +26,7 @@ formaPago = [{id:'true',valor:'Tarjeta'},{id:'false',valor:'Efectivo'}]
 companias = [];
 file = null;
 readonly:boolean = true;
+centroCostoValido = true;
   constructor(
 public alertasService:AlertasService,
 public gastosSinAnticiposService:GastosSinAnticipoService,
@@ -35,11 +37,13 @@ public modalctrl:ModalController,
 public popOverCtrl:PopoverController,
 public tiposGastosService:TiposGastosService,
 public usuariosService:UsuariosService,
-public companiasService:CompaniasService
+public companiasService:CompaniasService,
+public usuariosCentroCostosService:UsuarioCentrosCostosService
     
   ) { }
 
-  ngOnInit() {
+ async  ngOnInit() {
+ 
     this.companiasService.syncGetCompaniasToPromise().then(companias =>{
 
       companias.forEach( compania =>{
@@ -51,22 +55,22 @@ this.companias.push(data)
       })
     })
     console.log(this.nuevoGasto)
-    let i = this.tiposGastosService.tiposGastos.findIndex(e => e.id == this.nuevoGasto.iD_TIPO_GASTO);
-    if(i >=0) this.tiposGastosService.tipo = this.tiposGastosService.tiposGastos[i];
+    let gastos = await this.companiasService.syncGetCompaniaCuentaGastos(this.nuevoGasto.compania);
+    let i = gastos.findIndex( gasto => gasto.gasto == this.nuevoGasto.iD_TIPO_GASTO);
+    if(i >=0) this.tiposGastosService.tipo = gastos[i];
+    this.nuevoGasto.tiempo =   this.nuevoGasto.tiempo ? this.nuevoGasto.tiempo.trim() : '';
   }
-  async actualziarGasto(fRegistroGasto: NgForm) {
-    let gasto = fRegistroGasto.value;
-    this.nuevoGasto.proveedor =  gasto.proveedor
-    this.nuevoGasto.referencia =  gasto.referencia
-    this.nuevoGasto.moneda =  gasto.moneda
-    this.nuevoGasto.monto =  gasto.monto
-    this.nuevoGasto.descripcion =  gasto.descripcion
-    this.nuevoGasto.compania =  gasto.compania
+  
+  async actualziarGasto() {
+   
+    if(Number(this.nuevoGasto.monto)  <= 0) return  this.alertasService.message('SD1 Móvil','Lo sentimos el monto debe ser mayor a 0');  
+    if(!this.nuevoGasto.compania) return this.alertasService.message('SD1 Móvil','Debe seleccionar una compañia para continuar!.');
+   if(this.nuevoGasto.estatus != 'I'){
     this.nuevoGasto.estatus = 'P';
-    this.nuevoGasto.porcentajeiva = gasto.porcentajeiva;
-    this.nuevoGasto.montoiva = gasto.montoiva;
+   }
+
     this.alertasService.presentaLoading('Guardando cambios...')
-    this.nuevoGasto.iD_TIPO_GASTO = this.tiposGastosService.tipo.id;
+    this.nuevoGasto.iD_TIPO_GASTO =  this.tiposGastosService.tipo ? this.tiposGastosService.tipo.gasto : this.nuevoGasto.iD_TIPO_GASTO;
     if(this.gestorImagenesService.images.length > 0){
       this.nuevoGasto.adjunto = this.gestorImagenesService.images[0].fileName
 
@@ -74,14 +78,14 @@ this.companias.push(data)
 
     await this.gastosSinAnticiposService.syncPutGastoSinAnticipoToPromise(this.nuevoGasto);
 
-    this.controlGastosService.limpiarDatos();
-    await this.controlGastosService.syncTiposGastos();
-    this.controlGastosService.gastoSinAnticipo = true;
-    await this.controlGastosService.sincronizarGastos();
+    //this.controlGastosService.limpiarDatos();
+    //await this.controlGastosService.syncTiposGastos();
+    //this.controlGastosService.gastoSinAnticipo = true;
+    //await this.controlGastosService.sincronizarGastos();
 
     this.regresar();
     this.alertasService.loadingDissmiss();
-    this.alertasService.message('SD1 Móvil', 'Gasto Actualiziado!.')
+    this.alertasService.message('SD1 Móvil', 'Gasto Actualizado!.')
   }
   borrarImagen() {
 
@@ -96,6 +100,7 @@ this.companias.push(data)
     this.gestorImagenesService.alertaCamara().then(resp =>{
       console.log('done')
       console.log('resp')
+ 
       this.changeDetector.detectChanges();
     
      })
@@ -132,9 +137,31 @@ this.companias.push(data)
 
     }
   }
+  
+ companiasChange($event){
+   this.usuariosCentroCostosService.syncGetUsuarioCentroCostoToPromise(this.usuariosService.usuario.usuario).then(centros =>{
+    let i =  centros.filter(centro => centro.coD_COMPANIA == $event.detail.value)
+    if(i.length == 0){
+      this.centroCostoValido = false;
+      return this.alertasService.message('SD1 Móvil','Lo sentimos no tiene centros de costos para esta compañia, por favor agregar el centro de costo!..')
+    }else{
+      this.centroCostoValido = true;
+      this.nuevoGasto.centrO_COSTOS = i[0].centrO_COSTO;
+    }
+  })
 
-  async tiposGastosModal(){
-  await  this.tiposGastosService.tiposGastosModal()
+ }
+ // Convert money to percentage
+  moneyToPercentage($event) {
+    this.nuevoGasto.porcentajeiva =  ($event.detail.value * 100 ) / this.nuevoGasto.monto;
+ }
+ percentageToMoney($event) {
+  this.nuevoGasto.montoiva =  ($event.detail.value / 100) * this.nuevoGasto.monto;
+}
+  async tiposGastosModal(ngForm:NgForm){
+    let compania  = ngForm.value.compania;
+    if(!compania) return this.alertasService.message('SD1 Móvil','Debe seleccionar una compañia para continuar!.');
+  await  this.tiposGastosService.tiposGastosModal(compania)
 
   }
   async deleteGastoSinAnticipo(){
@@ -145,4 +172,27 @@ this.companias.push(data)
      this.modalctrl.dismiss(true)
      this.alertasService.loadingDissmiss();
    }
+
+   calcularMonto(){
+    let montoAlimentacion =  this.nuevoGasto.tiempo == 'D' ? 3500 : 4500;
+    let montoHospedaje =  40000;
+    if( this.nuevoGasto.monto >  montoAlimentacion && this.tiposGastosService.tipo && this.tiposGastosService.tipo.gasto == 'G001'){
+      setTimeout( () =>{
+        this.nuevoGasto.monto = 0;
+        this.nuevoGasto.porcentajeiva = 0;
+        this.nuevoGasto.montoiva = 0;
+       }, 100)
+      this.alertasService.message('SD1 Móvil!','El monto excede el límite permitido.');
+      return
+    }
+    if( this.nuevoGasto.monto >  montoHospedaje && this.tiposGastosService.tipo && this.tiposGastosService.tipo.gasto == 'G007'){
+   setTimeout( () =>{
+    this.nuevoGasto.monto = 0;
+    this.nuevoGasto.porcentajeiva = 0;
+    this.nuevoGasto.montoiva = 0;
+   }, 100)
+      this.alertasService.message('SD1 Móvil!','El monto excede el límite permitido.');
+      return
+    }
+  }
 }

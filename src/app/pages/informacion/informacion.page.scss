@@ -1,16 +1,15 @@
- 
-ion-header{
-    ion-toolbar{
-      --background:#36acc6;
+ion-header {
+  ion-toolbar {
+    --background: #fab022;
+    color: #fff;
+    ion-icon {
       color: #fff;
-      ion-icon{
-          color: #fff;
-      }
+    }
   }
-  }
-ion-label{
-    font-size: 1rem;
 }
-ion-button ion-icon{
-    color: #000;
+ion-label {
+  font-size: 1rem;
+}
+ion-button ion-icon {
+  color: #000;
 }

@@ -9,7 +9,7 @@ import { UsuariosService } from 'src/app/services/usuarios.service';
   templateUrl: './sobrantes.page.html',
   styleUrls: ['./sobrantes.page.scss'],
 })
-export class SobrantesPage implements OnInit {
+export class SobrantesPage  {
 sobrantes:Sobrantes[]=[]
   constructor(
   public alertasService:AlertasService,
@@ -17,14 +17,15 @@ sobrantes:Sobrantes[]=[]
   public usuariosService:UsuariosService  
   ) { }
 
-  ngOnInit() {
+  ionViewWillEnter() {
     this.alertasService.presentaLoading('Cargando datos...');
-    this.sobrantesService.syncGetSobranteUsuarioToPromise(this.usuariosService.usuario.usuario).then(sobrantes =>{
+    this.sobrantesService.syncGetSobrantesUsuarioToPromise(this.usuariosService.usuario.usuario).then(sobrantes =>{
       this.sobrantes = sobrantes;
+      console.log(this.sobrantes)
       this.alertasService.loadingDissmiss();
     }, error =>{
       this.alertasService.loadingDissmiss();
-      this.alertasService.message('SD1', 'Lo sentimos algo salio mal!..')
+      this.alertasService.message('SD1 Móvil','Lo sentimos algo salio mal!..')
     })
   }
 

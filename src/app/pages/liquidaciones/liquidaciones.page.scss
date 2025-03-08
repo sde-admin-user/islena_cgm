@@ -1,89 +1,91 @@
-ion-header{
-   
-  ion-toolbar{
-    --background:#36acc6;
+ion-header {
+  ion-toolbar {
+    --background: #fab022;
     color: #fff;
-    ion-icon{
-        color: #fff;
+    ion-icon {
+      color: #fff;
     }
+  }
 }
-} 
 
-.button::after{
+.button::after {
   content: "\a";
   white-space: pre;
 }
 
-.swiper-slide, .swiper-pagination {
-  top: -20px! important;
+.swiper-slide,
+.swiper-pagination {
+  top: -20px !important;
 }
 h1 {
-margin-top: 5%;
-font-size: 22px;
-font-weight: 700;
-margin-left: 1rem;
+  margin-top: 5%;
+  font-size: 22px;
+  font-weight: 700;
+  margin-left: 1rem;
 }
 
 h3 {
-color: rgba(54, 172, 198, 1);
-margin-left: 1rem;
-font-size: 18px;
-font-weight: 600;
+  color: rgba(54, 172, 198, 1);
+  margin-left: 1rem;
+  font-size: 18px;
+  font-weight: 600;
 }
-ion-avatar{
+ion-avatar {
   height: 2.5rem;
   width: 2.5rem;
 }
 ion-slides {
   height: 100%;
-} 
-ion-slides, ion-slide{
+}
+ion-slides,
+ion-slide {
   height: 100%;
-  --background-color:#fff!important;
-} 
+  --background-color: #fff !important;
+}
 
-.ion-card{
+.ion-card {
   width: 100%;
-  height:100px;
+  height: 100px;
   border-radius: 20px;
-  img{
-      height: 4rem;
-      width: 4rem;
-      display: block;
-      margin: 0 auto;
-      margin-top: 10px;
+  img {
+    height: 4rem;
+    width: 4rem;
+    display: block;
+    margin: 0 auto;
+    margin-top: 10px;
   }
 }
-.ion-fab-button{
+.ion-fab-button {
   height: 4rem;
   width: 4rem;
- ion-icon{
-  font-size: 2rem;
- }
-  --box-shadow:none;
+  ion-icon {
+    font-size: 2rem;
+  }
+  --box-shadow: none;
 }
 
 .ion-button {
-margin-top: 2rem;
---box-shadow: none;
---border-radius: 10px;
---background: linear-gradient(
-  90deg,
-  rgba(54, 172, 198, 1)0%,
-  rgb(72, 151, 167) 100%
-);
-height: 48px;
-font-size: 1rem;
-color: #fff;
-margin-bottom: 0.5rem;
-text-transform: initial;
+  margin-top: 2rem;
+  --box-shadow: none;
+  --border-radius: 10px;
+  --background: linear-gradient(
+    90deg,
+    rgba(54, 172, 198, 1) 0%,
+    rgb(72, 151, 167) 100%
+  );
+  height: 48px;
+  font-size: 1rem;
+  color: #fff;
+  margin-bottom: 0.5rem;
+  text-transform: initial;
 }
 
-ion-fab-button{
-  --box-shadow:none;
+ion-fab-button {
+  --box-shadow: none;
 }
 
-ion-skeleton-text , ion-thumbnail  {
+ion-skeleton-text,
+ion-thumbnail {
   height: 100%;
   width: 100%;
   --border-radius: 9999px;
@@ -92,7 +94,7 @@ ion-skeleton-text , ion-thumbnail  {
 }
 
 #bar-chart-container {
-  height: 150px; 
+  height: 150px;
   width: 100%;
 }
 
@@ -110,33 +112,36 @@ ion-fab-button[data-desc]::after {
   padding: 9px;
   border-radius: 15px;
   color: white;
-  box-shadow: 0 3px 5px -1px rgba(0,0,0,0.2), 0 6px 10px 0 rgba(0,0,0,0.14), 0 1px 18px 0 rgba(0,0,0,0.12);
+  box-shadow: 0 3px 5px -1px rgba(0, 0, 0, 0.2),
+    0 6px 10px 0 rgba(0, 0, 0, 0.14), 0 1px 18px 0 rgba(0, 0, 0, 0.12);
 }
 
-
-
-.ion-avatar{
+.ion-avatar {
   height: 2rem;
   width: 2rem;
 }
 
-ion-item{
-font-size: 12px;
-padding: 0;
+ion-item {
+  padding: 0;
 
-  img{
+  img {
     height: 40px;
   }
 }
-ion-col, ion-row{
-margin: 0;
-padding: 0;
---margin: 0;
---padding: 0;
+ion-col,
+ion-row {
+  margin: 0;
+  padding: 0;
+  --margin: 0;
+  --padding: 0;
 }
-p{
+p {
   font-size: 12px;
   margin: 0;
   padding: 0;
   margin-bottom: 0.5rem;
+}
+
+ion-button {
+  --background: #fab022;
 }

@@ -1,0 +1,46 @@
+h1 {
+  font-weight: bold;
+  letter-spacing: 0.2rem;
+}
+h3 {
+  color: #939fab;
+  margin-bottom: 1rem;
+}
+form {
+  position: relative;
+  height: 100%;
+  max-width: 500px;
+  margin: 0 auto;
+  ion-thumbnail {
+    margin: 1rem  auto;
+    height: 150px;
+    width: 150px;
+  }
+  app-button {
+    display: block;
+  }
+}
+.footer-text {
+  text-align: center;
+  a {
+    text-decoration: none;
+    font-weight: bold;
+    color: #5a55ca;
+  }
+}
+
+
+
+ion-button {
+  --box-shadow: none;
+  --border-radius: 10px;
+  --background: linear-gradient(
+    90deg,
+    rgba(54, 172, 198, 1)0%,
+    rgb(72, 151, 167) 100%
+  );
+  color: #fff;
+  margin-bottom: 0.5rem;
+  text-transform: initial;
+  margin-top: 2rem;
+}
