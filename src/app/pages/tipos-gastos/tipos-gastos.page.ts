@@ -1,51 +1,31 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import { ModalController } from '@ionic/angular';
-import { NuevoGastoAnticipoPage } from '../nuevo-gasto-anticipo/nuevo-gasto-anticipo.page';
-import { AnticiposService } from 'src/app/services/anticipos.service';
-import { AlertasService } from 'src/app/services/alertas.service';
-import { NuevoGastoSinAnticipoPage } from '../nuevo-gasto-sin-anticipo/nuevo-gasto-sin-anticipo.page';
 import { TiposGastosService } from 'src/app/services/tipos-gastos.service';
-import { TiposGastos } from 'src/app/models/tiposGastos';
-import { ControlGastosService } from 'src/app/services/control-gastos.service';
-import { CompaniasService } from 'src/app/services/companias.service';
 import { cuentasGastos } from 'src/app/models/cuentsaGastos';
+import { CuentasGastosService } from 'src/app/services/cuentas-gastos.service';
+import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'app-tipos-gastos',
   templateUrl: './tipos-gastos.page.html',
   styleUrls: ['./tipos-gastos.page.scss'],
 })
-export class TiposGastosPage implements OnInit {
-  @Input() compania:string;
-   gastos:cuentasGastos[] =  []
-constructor(
-public alertasService: AlertasService,
-public modalCtrl:ModalController,
-public anticiposService: AnticiposService,
-public tiposGastosService:TiposGastosService,
-public controlGastosService:ControlGastosService,
-public companiasService:CompaniasService
+export class TiposGastosPage {
+  gastos: any[] = [];
+  companyDomainApi = environment.companyDomainApi;
+  rutaImagesTiposGastos = environment.rutaImagesTiposGastos;
+  constructor(
+    public modalCtrl: ModalController,
+    public tiposGastosService: TiposGastosService,
+    public cuentasGastosService: CuentasGastosService
+  ) {}
 
-
-  ) { }
-
-async   ngOnInit() {
-    this.gastos =  await this.companiasService.syncGetCompaniaCuentaGastos(this.compania);
-   
-
-  }
-
-  cerrarModal(){
+  cerrarModal() {
     this.modalCtrl.dismiss();
   }
 
-  retornarValor(tipoGasto:cuentasGastos){
- 
-  this.tiposGastosService.tipo = tipoGasto;
-  console.log(tipoGasto)
-  this.modalCtrl.dismiss();
+  retornarValor(tipoGasto: cuentasGastos) {
+    this.tiposGastosService.tipo = tipoGasto;
+    this.modalCtrl.dismiss();
   }
-
-  
-  
 }

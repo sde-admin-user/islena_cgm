@@ -1,21 +1,25 @@
- 
+
 <ion-header mode="ios" class="ion-no-border">
   <ion-toolbar mode="md">
    <ion-button slot="start" (click)="regresar()" fill="clear">
-     <ion-icon size="large" name="close-outline"></ion-icon>
+    <ion-icon size="large" name="close-outline"></ion-icon>
    </ion-button>
    <ion-title>Notificaciones  <ion-badge style="margin-left: 0.5rem;"   color="danger" mode="ios">{{notificaciones.length}}</ion-badge></ion-title>
-   
-    
+
+
   </ion-toolbar>
-  
+
  </ion-header>
+
+ <ion-toolbar mode="md">
+  <ion-title class="custom-title">Gestión Notificaciones</ion-title>
+</ion-toolbar>
  <ion-content  >
- <ion-item *ngIf="notificaciones.length == 0;">
+ <ion-item *ngIf="notificaciones.length === 0;">
   <ion-icon color="danger" size="icon-only" slot="start" name="information-circle-outline"></ion-icon>
   <ion-label>No hay datos que mostrar!</ion-label>
  </ion-item>
-   <ion-list *ngIf="notificaciones.length > 0">  
+   <ion-list *ngIf="notificaciones.length > 0">
     <ion-item (click)="detalle(notificacion)" *ngFor="let notificacion of notificaciones">
       <ion-icon size="large" color="danger" slot="start" name="alert-circle-outline"></ion-icon>
       <ion-label class="ion-text-wrap">
@@ -25,6 +29,5 @@
     </ion-item>
    </ion-list>
  </ion-content>
- 
-  
-  
+
+

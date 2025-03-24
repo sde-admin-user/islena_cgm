@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { ModalController } from '@ionic/angular';
 import { UsuariosService } from 'src/app/services/usuarios.service';
-import { CentroCostoPage } from '../centro-costo/centro-costo.page';
+
 import { UsuarioCentrosCostosService } from 'src/app/services/usuario-centros-costos.service';
 import { UsuarioCentroCosto } from 'src/app/models/usuarioCentroCosto';
 
@@ -28,27 +28,13 @@ readonly:boolean = true;
           this.usuariosCentroCostosService.centroCosto = centro;
         }
       })
-      
+
           })
   }
   regresar(){
     this.modalCtrl.dismiss();
   }
-
-  async CentrosCostos() {
  
-    const modal = await this.modalCtrl.create({
-      component: CentroCostoPage,
-      cssClass: 'ui-modal',
-      mode: 'ios',
-    });
-    await modal.present();
-    const { data } = await modal.onDidDismiss();
-    if (data !== undefined) {
-    
-    }
-  
-  }
 
 
 }

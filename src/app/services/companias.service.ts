@@ -36,9 +36,9 @@ syncGetCompaniasToPromise(){
 private getCompaniaCuentaGastos(id){
   const URL = this.getAPI(environment.getCompamiaCuentaGastos)+id;
   console.log('URL',URL)
-  return this.http.get<cuentasGastos[]>(URL);
+  return this.http.get<any[]>(URL);
   }
-  
+
   syncGetCompaniaCuentaGastos(id){
     return this.getCompaniaCuentaGastos(id).toPromise();
   }

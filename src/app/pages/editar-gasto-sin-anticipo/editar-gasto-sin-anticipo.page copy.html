@@ -1,157 +1,227 @@
- 
 <ion-header mode="ios" class="ion-no-border">
   <ion-toolbar mode="md">
-   <ion-button slot="start" (click)="regresar()" fill="clear">
-     <ion-icon size="large" name="close-outline"></ion-icon>
-   </ion-button>
-   <ion-title>Actualizar Gasto Sin Anticipo</ion-title>
-   <ion-avatar *ngIf="tiposGastosService.tipo" slot="end">
-     <img [src]="tiposGastosService.tipo.imagen" />
-   </ion-avatar>
+    <ion-button slot="start" (click)="regresar()" fill="clear">
+      <ion-icon size="large" name="close-outline"></ion-icon>
+    </ion-button>
+    <ion-title>Editar Gasto</ion-title>
   </ion-toolbar>
-  
- </ion-header>
- <ion-content class="ion-padding">
-  
-   <form id="form" (ngSubmit)="actualziarGasto(fRegistroGasto)" #fRegistroGasto="ngForm">
+</ion-header>
 
+<ion-content>
+  <form #fRegistroGasto="ngForm">
+    <ion-item
 
-    <ion-grid  >
-      <ion-row>
-        <ion-col size="12">
-          <app-select  name="compania"  [data]="companias"  label="Compañia" ngModel="{{nuevoGasto.compania}}"></app-select>
+  >
+    <ion-label>Tipo Factura</ion-label>
+    <ion-select
+      name="tipoFactura"
+      [(ngModel)]="nuevoGasto.iD_TIPO_FACTURA"
+      placeholder="Seleccionar"
+    >
+    <ion-select-option value="G">General</ion-select-option>
+      <ion-select-option value="S">Simplificado</ion-select-option>
+    </ion-select>
+  </ion-item>
+    <ion-item>
+      <ion-label>Fecha</ion-label>
+      <ion-input
+        [readonly]="readonly"
+        (click)="calendarioPopOver()"
+        name="fecha"
+        type="text"
+        ngModel="{{nuevoGasto.fecha |  date }}"
+      ></ion-input>
+    </ion-item>
 
-        </ion-col>
-         
-        <ion-col size="12">
-          <app-input [readonly]="readonly"  (click)="calendarioPopOver()"  name="fecha" type="text" label="Fecha" ngModel="{{nuevoGasto.fecha | date}}"></app-input>
-          
-        </ion-col>
+    <ion-item>
+      <ion-label>Tipo Gasto </ion-label>
+      <ion-input
+        [readonly]="readonly"
+        (click)="tiposGastosModal()"
+        name="tipoGasto"
+        type="text"
+        ngModel="{{tiposGastosService.tipo ? tiposGastosService.tipo.nombrE_GASTO : ''}}"
+      ></ion-input>
+    </ion-item>
 
+    <ion-item
+      *ngIf=" limitesMultiples.length > 0 && limitesPorUsuario.length  === 0 "
+    >
+      <ion-label>Límite Gasto</ion-label>
+      <ion-select
+        (ionChange)="limiteMultiple($event)"
+        name="limiteUsuario"
+        [(ngModel)]="tiempo"
+        placeholder="Seleccionar"
+      >
+        <ion-select-option [value]="item" *ngFor="let item of limitesMultiples"
+          >{{item.nombrE_LIMITE}}</ion-select-option
+        >
+      </ion-select>
+    </ion-item>
 
-        <ion-col size="12">
-          <app-input  [readonly]="readonly" (click)="tiposGastosModal(fRegistroGasto)" name="tipoGasto" type="text" label="Tipo Gasto" ngModel="{{tiposGastosService.tipo ? tiposGastosService.tipo.descripcion : ''}}"></app-input>
-          
-        </ion-col>
+    <ion-item *ngIf="limitesPorUsuario.length > 0 ">
+      <ion-label>Límite Gasto</ion-label>
+      <ion-select
+        (ionChange)="limitesUsuario($event)"
+        name="limiteUsuario"
+        [(ngModel)]="tiempo"
+        placeholder="Seleccionar"
+      >
+        <ion-select-option [value]="item" *ngFor="let item of limitesPorUsuario"
+          >{{item.nombrE_LIMITE}}</ion-select-option
+        >
+      </ion-select>
+    </ion-item>
 
+    <ion-item *ngIf="tiposGastosService.tipo && proveedores.length === 0">
+      <ion-label>Proveedor</ion-label>
+      <ion-input
+        name="proveedor"
+        type="text"
+        [(ngModel)]="nuevoGasto.proveedor"
+      ></ion-input>
+    </ion-item>
 
-        <ion-col size="12">
-          <app-input   name="proveedor" type="text" label="Proveedor" ngModel="{{nuevoGasto.proveedor}}"></app-input>
- 
-          
-        </ion-col>
+    <ion-item *ngIf="tiposGastosService.tipo && proveedores.length > 0">
+      <ion-label>Proveedores</ion-label>
+      <ion-select
+        (ionChange)="proveedorSeleccionado($event)"
+        name="nombrE_PROVEEDOR"
+        [(ngModel)]="proveedor"
+        [value]="proveedor"
+        placeholder="Seleccionar"
+      >
+        <ion-select-option
+          [value]="proveedor"
+          *ngFor="let proveedor of proveedores"
+        >
+          {{proveedor.nombrE_PROVEEDOR}}
+        </ion-select-option>
+      </ion-select>
+    </ion-item>
+    <ion-item lines="full" *ngIf="mostrarCentros">
+      <ion-label>Centros de Costo </ion-label>
+      <ion-input
+        [readonly]="readonly"
+        (click)="centrosDeCosto()"
+        name="centroCosto"
+        type="text"
+        ngModel="{{nuevoGasto.centrO_COSTOS }}"
+      ></ion-input>
+    </ion-item>
 
-
-
-        <ion-col size="12">
-  
-          <app-input   name="referencia" type="text" label="Factura" ngModel="{{nuevoGasto.referencia}}"></app-input>
-          
-        </ion-col>
-
-
-        <ion-col size="12">
-          <app-select  name="formaPago"  [data]="formaPago"  label="Forma De Pago" ngModel="{{nuevoGasto.tarjeta}}"></app-select>
-          
-        </ion-col>
-
-
-        <ion-col size="12">
-          <app-select  name="moneda"  [data]="tipoMoneda"  label="Moneda" ngModel="{{nuevoGasto.moneda}}"></app-select>
-          
-        </ion-col>
-
-        <ion-col size="12">
-        
-          <app-input   name="monto" type="number" label="Monto" ngModel="{{nuevoGasto.monto}}"></app-input>
-           </ion-col>
-
-
-        <ion-col size="12">
-          <app-input (ngModelChange)="percentageToMoney(fRegistroGasto)"   name="porcentajeIVA" type="number" label="Porcentaje IVA" ngModel="{{nuevoGasto.porcentajeiva}}"></app-input>
-          
-        </ion-col>
-        <ion-col size="12">
-
-          <app-input   (ngModelChange)="moneyToPercentage(fRegistroGasto)"   name="montoIVA" type="iva" label="Monto IVA" ngModel="{{nuevoGasto.montoiva}}"></app-input>
-        </ion-col>
-
- 
-
-
-        <ion-col size="12">
-          <app-input   name="descripcion" type="text" label="Detalle" ngModel="{{nuevoGasto.descripcion}}"></app-input>
-          
-        </ion-col>
-
-
-        <ion-col size="12">
-          <app-input [readonly]="readonly"  (click)="adjuntarImagen()"  name="file" type="text" label="Adjunto" ngModel="{{file}}"></app-input>
-          
-        </ion-col>
-
-
- 
-
-        <ion-col size="12" *ngIf="gestorImagenesService.images.length > 0">
-          <ion-toolbar>
-          <h4 slot="start">Adjunto</h4>
-          <ion-fab-button slot="end"  (click)="borrarAdjunto()" *ngIf="gestorImagenesService.images.length > 0" size="small" color="danger">
-            <ion-icon name="trash-outline"></ion-icon>
-          </ion-fab-button>
-        </ion-toolbar>
-        </ion-col>
-        <ion-col size="12" *ngIf="gestorImagenesService.images.length > 0">
-          <img    src="{{gestorImagenesService.images[0].data}}" alt="">
-  
-        </ion-col>
-
-        <ion-col size="12">
-
-          <app-button label="Actualizar Gasto Sin Anticipo"></app-button>
-        </ion-col>
-
-        <ion-col size="12">
-
-          <app-icon-button   (click)="deleteGastoSinAnticipo()" icon="trash" label="Eliminar Gasto"></app-icon-button>
-        </ion-col>
-
-      </ion-row>
- 
-    </ion-grid>
- 
-    
- 
- 
-     
- 
-  
-    
-  
- 
-    
- 
- 
-    
- 
-  
- 
-
- 
+    <ion-item>
+      <ion-label>Factura</ion-label>
+      <ion-input
+        name="referencia"
+        type="text"
+        [(ngModel)]="nuevoGasto.referencia"
+      ></ion-input>
+    </ion-item>
+    <ion-item>
+      <ion-label>Forma De Pago</ion-label>
+      <ion-select
+        name="formaPago"
+        [(ngModel)]="nuevoGasto.iD_METODO_PAGO"
+        placeholder="Seleccionar"
+      >
+        <ion-select-option value="E">Efectivo</ion-select-option>
+        <ion-select-option value="T">Tarjeta</ion-select-option>
+        <ion-select-option value="S">Sinpe</ion-select-option>
+      </ion-select>
+    </ion-item>
 
  
- 
-  
- 
- 
- 
-    
-    
-     
-   </form>
- 
-   
- </ion-content>
- 
-  
-  
+
+    <ion-item>
+      <ion-label>Monto</ion-label>
+      <ion-input
+
+        name="monto"
+        type="number"
+        [(ngModel)]="nuevoGasto.monto"
+        (ionChange)="calcularMonto()"
+        [debounce]="1000"
+      ></ion-input>
+    </ion-item>
+
+    <ion-item>
+      <ion-label>Porcentaje Iva</ion-label>
+      <ion-input
+        (ionChange)="percentageToMoney($event)"
+        name="porcentajeIVA"
+        type="number"
+        [(ngModel)]="nuevoGasto.porcentajeiva"
+        [debounce]="1500"
+      ></ion-input>
+    </ion-item>
+    <ion-item>
+      <ion-label>Monto Iva</ion-label>
+      <ion-input
+        (ionChange)="moneyToPercentage($event)"
+        name="montoIVA"
+        type="iva"
+        [(ngModel)]="nuevoGasto.montoiva"
+        [debounce]="1500"
+      ></ion-input>
+    </ion-item>
+
+    <ion-item>
+      <ion-label>Descripcion</ion-label>
+      <ion-input
+        name="descripcion"
+        type="text"
+        [(ngModel)]="nuevoGasto.descripcion"
+      ></ion-input>
+    </ion-item>
+
+    <ion-item lines="full">
+      <h3>Lista de Adjuntos</h3>
+    </ion-item>
+    <ion-item lines="full" *ngFor="let adjunto of adjuntos">
+      <ion-label>{{adjunto.nombrE_ADJUNTO}}</ion-label>
+    </ion-item>
+
+    <ion-item *ngIf="adjuntos.length === 0;">
+      <ion-icon
+        color="danger"
+        size="icon-only"
+        slot="start"
+        name="information-circle-outline"
+      ></ion-icon>
+      <ion-label>No hay datos que mostrar!</ion-label>
+    </ion-item>
+  </form>
+</ion-content>
+
+<ion-footer class="ion-no-border">
+  <ion-toolbar>
+    <ion-button
+      (click)="actualziarGasto()"
+      class="ion-margin"
+      expand="block"
+      mode="ios"
+    >
+      Editar Gasto Sin Anticipo
+    </ion-button>
+  </ion-toolbar>
+</ion-footer>
+<ion-fab
+  style="position: absolute; top: 1.5rem; right: 30px"
+  horizontal="end"
+  class="fab-btn"
+>
+  <div style="position: relative">
+    <ion-fab-button color="danger" (click)="adjuntarImagen()">
+      <ion-icon size="large" name="images-outline"></ion-icon>
+    </ion-fab-button>
+    <ion-badge
+      size="large"
+      style="position: absolute; top: -10px; right: -24px; font-size: 16px"
+      color="warning"
+      mode="ios"
+      >{{adjuntos.length}}</ion-badge
+    >
+  </div>
+</ion-fab>

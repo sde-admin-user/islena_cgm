@@ -1,13 +1,13 @@
- 
+
 <ion-header mode="ios" class="ion-no-border">
   <ion-toolbar mode="md">
    <ion-button slot="start" (click)="regresar()" fill="clear">
-     <ion-icon size="large" name="close-outline"></ion-icon>
+    <ion-icon size="large" name="close-outline"></ion-icon>
    </ion-button>
    <ion-title>SD1 Móvil</ion-title>
-  
+
   </ion-toolbar>
-  
+
  </ion-header>
 <ion-content class="ion-padding">
 
@@ -29,14 +29,14 @@
             </p>
 
 
-            
+
           </ion-col>
         </ion-row>
       </ion-grid>
-      
+
     </ion-item>
 
- 
+
     <ion-item *ngFor="let modulo of modulos;"   >
       <ion-avatar style="height: 3rem;width: 3rem;" slot="start">
         <img  style="height: 3rem;width: 3rem;" src="{{modulo.img}}" />
@@ -45,6 +45,6 @@
 
     </ion-item>
   </ion-list>
-  
+
 </ion-content>
 <app-pie-pagina></app-pie-pagina>

@@ -9,7 +9,7 @@ import { Notificaciones } from '../models/notificaciones';
 export class NotificacionesService {
 notificaciones:Notificaciones[]=[]
   constructor(
-  public http:HttpClient  
+  public http:HttpClient
   ) { }
 
   private getIRPURL(api: string, id: string) {
@@ -44,7 +44,7 @@ notificaciones:Notificaciones[]=[]
     return this.http.put(URL, JSON.stringify(notificacion), options);
   }
 
-syncGetNotificacionesUsuarioToPromise(id:string, estado:string){
+syncGetNotificacionesUsuarioToPromise(id:any, estado:string){
 
   return this.getNotificacionesUsuario(id, estado).toPromise();
 }

@@ -35,11 +35,6 @@ form {
     font-size: 14px;
     color: #4a4a4a;
   }
-
-  app-button {
-    display: block;
-    margin-top: 3rem;
-  }
 }
 
 .footer-text {
@@ -131,4 +126,8 @@ form {
   font-size: 1rem;
   color: #fff;
   text-transform: initial;
+}
+
+ion-footer ion-button {
+  --background: #fab022;
 }

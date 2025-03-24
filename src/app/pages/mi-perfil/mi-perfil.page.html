@@ -6,7 +6,7 @@
     <ion-title>Mi Perfil</ion-title>
   </ion-toolbar>
 </ion-header>
-<ion-content >
+<ion-content>
   <form id="form" #fUsuario="ngForm">
     <ion-avatar
       style="
@@ -31,18 +31,18 @@
               [readonly]="readonly"
               name="nombre"
               type="text"
-              ngModel="{{usuariosService.usuario.nombre}}"
+              ngModel="{{usuariosService.usuario.nombre |  titlecase }} {{usuariosService.usuario.apellido |  titlecase }}"
             ></ion-input>
           </ion-item>
 
           <ion-item>
-            <ion-label>Centro Costo</ion-label>
+            <ion-label>Sucursal</ion-label>
 
             <ion-input
               [readonly]="readonly"
               name="centroCosto"
               type="text"
-              ngModel="{{usuariosCentroCostosService.centroCosto.centrO_COSTO}}"
+              ngModel="{{usuariosService.usuario.iD_SUCURSAL | sucursales }}"
             ></ion-input>
           </ion-item>
 
@@ -53,7 +53,7 @@
               [readonly]="readonly"
               name="usuario"
               type="text"
-              ngModel="{{usuariosService.usuario.usuario}}"
+              ngModel="{{usuariosService.usuario.usuario }}"
             ></ion-input>
           </ion-item>
 

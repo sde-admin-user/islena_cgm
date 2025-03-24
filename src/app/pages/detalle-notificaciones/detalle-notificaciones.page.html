@@ -1,13 +1,13 @@
- 
+
 <ion-header mode="ios" class="ion-no-border">
   <ion-toolbar mode="md">
    <ion-button slot="start" (click)="regresar()" fill="clear">
-     <ion-icon size="large" name="close-outline"></ion-icon>
+    <ion-icon size="large" name="close-outline"></ion-icon>
    </ion-button>
    <ion-title>Detalle Notificacion</ion-title>
-    
+
   </ion-toolbar>
-  
+
  </ion-header>
  <ion-content class="ion-padding">
 <ion-label class="ion-text-wrap">
@@ -15,16 +15,15 @@
 </ion-label>
 
 
-<form id="form" (ngSubmit)="actualizarNotificacion(fNotificaciones)" #fNotificaciones="ngForm">
-  
 
-
-  <app-button label="Recibir consentimiento"></app-button>
-  
-</form>
 
 
  </ion-content>
- 
-  
-  
+
+ <ion-footer class="ion-no-border" mode="ios">
+  <ion-toolbar mode="md">
+<ion-button (click)="actualizarNotificacion()" class="ion-margin"  expand="block"  mode="ios">
+  Recibir consentimiento
+</ion-button>
+  </ion-toolbar>
+</ion-footer>

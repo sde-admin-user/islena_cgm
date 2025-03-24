@@ -10,8 +10,8 @@ import { cuentasGastos } from '../models/cuentsaGastos';
   providedIn: 'root'
 })
 export class TiposGastosService {
-  tiposGastos:TiposGastos[]=[]
-  tipo:cuentasGastos;
+  tiposGastos:any[]=[]
+  tipo:any;
   constructor(
 public http: HttpClient,
 public modalctrl:ModalController
@@ -45,14 +45,14 @@ public modalctrl:ModalController
       mode: 'ios',
       initialBreakpoint: 0.55,
       breakpoints: [0, 0.25, 0.5, 0.75],
- 
+
     })
 
     await modal.present();
     const { data } = await modal.onDidDismiss();
     if (data !== undefined) {
- 
-     
+
+
     }
 
   }

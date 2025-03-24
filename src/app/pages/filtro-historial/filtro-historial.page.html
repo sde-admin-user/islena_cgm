@@ -1,4 +1,4 @@
- 
+
 
 <ion-content>
   <form id="form" (ngSubmit)="filtrarGastos(fFiltro)" #fFiltro="ngForm">
@@ -7,8 +7,8 @@
         <ion-col size="12">
           <ion-searchbar (ionChange)="buscarGastoAnticipo($event)" [debounce]="2000" mode="ios" placeholder="Referencia"   [debounce]="250"  ></ion-searchbar>
         </ion-col>
-   
-        <ion-col size="{{gastosConAnticipo == 'CA' || gastosConAnticipo == 'EC' ? 12 :  6}}">
+
+        <ion-col size="{{gastosConAnticipo === 'CA' || gastosConAnticipo === 'EC' ? 12 :  6}}">
        <app-select  name="tipoGasto" (ionChange)="filtroGastoConAnticipo(fFiltro, $event)"   [data]="tiposGastos" label="Tipo Gastos" ngModel="{{gastosConAnticipo}}"></app-select>
         </ion-col>
         <ion-col size="12" *ngIf="gastosConAnticipo == 'EC'">
@@ -26,12 +26,10 @@
         <ion-col size="6" *ngIf="gastosConAnticipo == 'SA'">
           <app-input  name="fechaFinal"  [readonly]="readonly"  (click)="calendarioPopOver('fechaFinal')"  ngModel="{{fechaFinal}}" label="Fecha Final"></app-input>
         </ion-col>
-   <ion-col size="12">
-    <app-button label="Gestionar gastos"></app-button>
-   </ion-col>
+
       </ion-row>
-    
+
     </ion-grid>
   </form>
- 
+
 </ion-content>

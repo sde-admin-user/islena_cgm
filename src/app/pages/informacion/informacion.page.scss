@@ -1,15 +1,91 @@
+/* Header styling */
 ion-header {
   ion-toolbar {
-    --background: #fab022;
-    color: #fff;
+    --background: #F9B233;
+    --color: #FFFFFF;
+    font-weight: 500;
+
+    ion-title {
+      font-size: 1.2rem;
+      letter-spacing: 0.5px;
+    }
     ion-icon {
       color: #fff;
     }
+    ion-button {
+      margin-left: 4px;
+    }
   }
 }
+
+/* Custom back icon */
+.custom-icon {
+  font-size: 22px;
+  color: white;
+  font-weight: bold;
+}
+
+/* Content styling */
+.intro-section {
+  margin-bottom: 10px;
+  padding-bottom: 15px;
+}
+
+.subtitle {
+  font-size: 1rem;
+  color: #555555;
+  margin-bottom: 8px;
+}
+
+.company-name {
+  font-size: 1.3rem;
+  color: #333333;
+  font-weight: 700;
+  margin: 10px 0;
+  letter-spacing: 0.5px;
+}
+
+.description {
+  font-size: 1rem;
+  color: #444444;
+  margin-top: 5px;
+  line-height: 1.4;
+}
+
+/* Module items styling */
+.module-item {
+  --padding-start: 12px;
+  --padding-end: 12px;
+  --padding-top: 10px;
+  --padding-bottom: 10px;
+  margin-bottom: 8px;
+  --border-color: #f0f0f0;
+  --border-style: solid;
+  --border-width: 0 0 1px 0;
+}
+
+.module-icon {
+  height: 3rem;
+  width: 3rem;
+  border-radius: 8px;
+  overflow: hidden;
+  margin-right: 16px;
+}
+
 ion-label {
   font-size: 1rem;
+  color: #333333;
+  font-weight: 500;
 }
-ion-button ion-icon {
-  color: #000;
+h6 {
+  font-size: 18px;
+  font-weight: 700
+}
+/* Footer tweaks for the app-pie-pagina component */
+app-pie-pagina {
+  display: block;
+  position: sticky;
+  bottom: 0;
+  width: 100%;
+  z-index: 10;
 }

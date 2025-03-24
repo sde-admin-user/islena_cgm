@@ -12,7 +12,7 @@ import { ModalController } from '@ionic/angular';
 })
 export class SolicitudesPage implements OnInit {
 solicitudes:Solicitudes[]=[];
- 
+
   constructor(
 public usuariosService:UsuariosService,
 public solicitudesService:SolicitudesService,
@@ -21,18 +21,18 @@ public modalCtrl:ModalController
   ) { }
 
 async  ngOnInit() {
-  
+
   this.cargarDatos();
- 
+
   }
 
- 
+
   async cargarDatos(){
-    this.solicitudes = await this.solicitudesService.syncGetSolicitudesUsuarioToPromise(this.usuariosService.usuario.usuario);
+    this.solicitudes = await this.solicitudesService.syncGetSolicitudesUsuarioToPromise(this.usuariosService.usuario.id);
     console.log('solicitudes', this.solicitudes)
   }
   async gestionarSolicitud(solicitud:Solicitudes) {
- 
+
        const modal = await this.modalCtrl.create({
          component: CrearEditarSolicitudPage,
          cssClass: 'ui-modal',
@@ -46,6 +46,6 @@ async  ngOnInit() {
        if (data !== undefined) {
         this.cargarDatos();
        }
-      
+
      }
 }

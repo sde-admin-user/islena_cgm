@@ -2,11 +2,15 @@
 ion-toolbar {
     --background:#fff;
     }
-    
+
     p {
         margin-top: 8px;
     }
     ion-badge {
         margin-left: 0.5rem;
     }
- 
+ ion-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #121212;
+ }

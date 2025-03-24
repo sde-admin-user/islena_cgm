@@ -9,7 +9,7 @@
         (click)="menuAction('/inicio/mis-gastos', 'gastos')"
       >
         <ion-icon
-          [name]="router.url == '/inicio/mis-gastos' ? 'home' : 'home-outline'"
+          [name]="router.url === '/inicio/mis-gastos' ? 'home' : 'home-outline'"
           style="--color: #fab022"
         ></ion-icon>
       </ion-segment-button>
@@ -20,7 +20,7 @@
       >
         <ion-icon
           [name]="
-            router.url == '/inicio/historial' ? 'search' : 'search-outline'
+            router.url === '/inicio/historial' ? 'search' : 'search-outline'
           "
           style="--color: #fab022"
         ></ion-icon>

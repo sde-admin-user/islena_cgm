@@ -7,6 +7,8 @@ import { UsuarioCentroCosto } from '../models/usuarioCentroCosto';
   providedIn: 'root'
 })
 export class UsuarioCentrosCostosService {
+ centrosCostosUsuario  = [];
+centrosCostosUsuarioDepartamento = [];
 centroCosto:UsuarioCentroCosto = {
     id: null,
     usuario: null,
@@ -19,7 +21,7 @@ private http:HttpClient
 
   ) { }
 
-  private getIRPURL( api: string, id: string ){
+  private getIRPURL( api: string, id: any ){
     let test: string = '';
 
     if ( !environment.prdMode ) {
@@ -75,8 +77,18 @@ private http:HttpClient
         }
     return this.http.delete(URL,options);
   }
-  
- 
+
+  syncGetCentrosDeCostoToPromise(tipo:string,id:number){
+    return this.getCentrosDeCosto(tipo,id).toPromise();
+  }
+
+  private getCentrosDeCosto(tipo:string, id:number){
+    let URL = this.getIRPURL(`get/centros/de/costo?tipo=${tipo}&id=`,id);
+        console.log('URL', URL)
+    return this.http.get<UsuarioCentroCosto[]>(URL);
+
+  }
+
   syncPostUsuarioCentroCostoToPromise(centro:UsuarioCentroCosto){
     return this.postUsuarioCentroCosto(centro).toPromise();
   }

@@ -85,6 +85,9 @@ putSolicitud:'put/solicitud?id=',
 getUsuarioID:'get/usuario?correo=',
  // EMAIL
 postEmail:'post/enviar/correo',
+rutaImagesTiposGastos: 'CGW/Tipos/Gastos/',
+companyDomainApi: 'https://islena.cr/pruebas/apis/control-viaticos/api',
+ appName:'SD1 Móvil'
 };
 
 /*

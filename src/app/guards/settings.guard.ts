@@ -1,66 +1,105 @@
 import { Injectable } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, CanActivate, NavigationEnd } from '@angular/router';
 import { UsuariosService } from '../services/usuarios.service';
-import { AlertasService } from '../services/alertas.service';
-import { ConfiguracionesServiceService } from '../services/configuraciones-service.service';
 import { UsuarioCentrosCostosService } from '../services/usuario-centros-costos.service';
 import { UsuarioCentroCosto } from '../models/usuarioCentroCosto';
+import { SucursalesService } from '../services/sucursales.service';
+import { filter } from 'rxjs/operators';
+import { TiposGastosService } from '../services/tipos-gastos.service';
+import { CuentasGastosService } from '../services/cuentas-gastos.service';
+import { ProveedoresService } from '../services/proveedores.service';
+import { GastosSinAnticipoService } from '../services/gastos-sin-anticipo.service';
 
 @Injectable({
   providedIn: 'root',
 })
-export class SettingsGuard {
+export class SettingsGuard implements CanActivate {
   constructor(
-    public router: Router,
-    public configuracionesService: ConfiguracionesServiceService,
-    public usuariosService: UsuariosService,
-    public alertasService: AlertasService,
-    public usuariosCentroCostosService:UsuarioCentrosCostosService
-  ) {}
+    private router: Router,
+    private usuariosService: UsuariosService,
+    private usuariosCentroCostosService: UsuarioCentrosCostosService,
+    private sucursalesService: SucursalesService,
+    public tiposGastosService: TiposGastosService,
+    public cuentasGastosService: CuentasGastosService,
+    public proveedoresService: ProveedoresService,
+    public gastosSinAnticiposService: GastosSinAnticipoService
+  ) {
+    // Listen for route changes to trigger guard logic
+    this.router.events
+      .pipe(filter(event => event instanceof NavigationEnd))
+      .subscribe(() => this.checkUser());
+  }
 
-  canLoad() {
-    if (this.usuariosService.usuario) {
-      this.usuariosCentroCostosService.syncGetUsuarioCentroCostoToPromise(this.usuariosService.usuario.usuario).then((data:UsuarioCentroCosto[])=>{
-        data.forEach((centro:UsuarioCentroCosto)=>{
-          if(centro.principal){
-            this.usuariosCentroCostosService.centroCosto = centro;
-          }
-        })
-         
-                })
-      return true;
-    } else {
-      const navigation = this.router.getCurrentNavigation();
+  async canActivate(): Promise<boolean> {
 
-      let url = null;
+    return this.checkUser();
+  }
 
-      if (navigation) {
-        url = navigation.extractedUrl.toString();
-      }
+  async cargarCentrosDeCosto(){
 
-      this.usuariosService.usuario = JSON.parse(
-        localStorage.getItem('usuario')
+     this.usuariosCentroCostosService.centrosCostosUsuario  = [];
+     this.usuariosCentroCostosService.centrosCostosUsuarioDepartamento = [];
+
+     this.usuariosCentroCostosService.centrosCostosUsuario =  await this.usuariosCentroCostosService.syncGetCentrosDeCostoToPromise(
+      'U',
+      this.usuariosService.usuario.id
+    );
+    if(  this.usuariosService.usuario.iD_DEPARTAMENTO){
+      this.usuariosCentroCostosService.centrosCostosUsuarioDepartamento =
+       await this.usuariosCentroCostosService.syncGetCentrosDeCostoToPromise(
+        'D',
+        this.usuariosService.usuario.iD_DEPARTAMENTO
       );
-      if (this.usuariosService.usuario) {
+    }
+    let periodo = localStorage.getItem('periodo');
+    if(periodo){
+      periodo = JSON.parse(periodo);
+      this.gastosSinAnticiposService.periodo =  periodo;
+    }
+    let usuarioPeriodo = localStorage.getItem('usuarioPeriodo');
+    if(usuarioPeriodo){
+      usuarioPeriodo = JSON.parse(usuarioPeriodo);
+      this.gastosSinAnticiposService.usuarioPeriodo =  usuarioPeriodo;
+    }
+    console.log('CCs usuario',this.usuariosCentroCostosService.centrosCostosUsuario);
+    console.log('CCs departamento',this.usuariosCentroCostosService.centrosCostosUsuarioDepartamento);
+  }
 
-        this.usuariosCentroCostosService.syncGetUsuarioCentroCostoToPromise(this.usuariosService.usuario.usuario).then((data:UsuarioCentroCosto[])=>{
-          data.forEach((centro:UsuarioCentroCosto)=>{
-            console.log('centro', centro)
-            if(centro.principal){
-              this.usuariosCentroCostosService.centroCosto = centro;
-              console.log('centro 2', this.usuariosCentroCostosService.centroCosto)
-            }
-          })
-           
-                  })
-        return true;
-      } else {
-        this.router.navigate(['/inicio-sesion'], {
-          queryParams: { returnto: url },
-        });
+  private async checkUser(): Promise<boolean> {
+    let sucursales = await this.sucursalesService.syncGetSucursalesToPromise();
+    this.sucursalesService.sucursales = sucursales;
+    console.log('sucursales',sucursales)
 
-        return false;
-      }
+    let tiposGastos = await this.tiposGastosService.syncGetTiposGastosToPtomise();
+    this.tiposGastosService.tiposGastos = sucursales;
+    console.log('tiposGastos',tiposGastos)
+    let cuentasGastos = await this.cuentasGastosService.syncGetCompaniaCuentaGastosByIdToPromise(1);
+    this.cuentasGastosService.cuentasGastos = cuentasGastos;
+    console.log('cuentasGastos',cuentasGastos)
+    let usuarios = await this.usuariosService.syncGetUsuariosToPromise();
+
+        console.log('this.usuarios',usuarios)
+        this.usuariosService.usuarios = usuarios;
+
+
+    if (!this.usuariosService.usuario) {
+      this.usuariosService.usuario = JSON.parse(localStorage.getItem('usuario'));
+
+    }
+    this.cargarCentrosDeCosto();
+    if (!this.usuariosService.usuario){
+      this.router.navigate(['/inicio-sesion']);
+      return false;
     }
   }
+
+  private async setCentroCosto(usuario: string): Promise<void> {
+    const data: UsuarioCentroCosto[] = await this.usuariosCentroCostosService.syncGetUsuarioCentroCostoToPromise(usuario);
+    data.forEach((centro: UsuarioCentroCosto) => {
+      if (centro.principal) {
+        this.usuariosCentroCostosService.centroCosto = centro;
+      }
+    });
+  }
+
 }

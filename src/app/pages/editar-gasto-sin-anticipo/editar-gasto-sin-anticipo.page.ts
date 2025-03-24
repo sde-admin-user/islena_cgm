@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, Input, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, Input } from '@angular/core';
 import { GastoSinAnticipo } from 'src/app/models/gastoSinAnticipo';
 import { CalendarioPopoverPage } from '../calendario-popover/calendario-popover.page';
 import { TiposGastos } from 'src/app/models/tiposGastos';
@@ -9,112 +9,138 @@ import { GestorImagenesService } from 'src/app/services/gestor-imagenes.service'
 import { ModalController, PopoverController } from '@ionic/angular';
 import { TiposGastosService } from 'src/app/services/tipos-gastos.service';
 import { UsuariosService } from 'src/app/services/usuarios.service';
-import { NgForm } from '@angular/forms';
 import { CompaniasService } from 'src/app/services/companias.service';
 import { UsuarioCentrosCostosService } from 'src/app/services/usuario-centros-costos.service';
+import { LimiteCuentasGastosService } from 'src/app/services/limite-cuentas-gastos.service';
+import { ProveedoresService } from 'src/app/services/proveedores.service';
+import { environment } from 'src/environments/environment';
+import { SucursalesService } from 'src/app/services/sucursales.service';
+import { CentrosDeCostosPage } from '../centros-de-costos/centros-de-costos.page';
+import { CuentasGastosService } from 'src/app/services/cuentas-gastos.service';
+import { AdjuntosProcesosService } from 'src/app/services/adjuntos-procesos.service';
+import { TarjetasService } from 'src/app/services/tarjetas.service';
+import { TiposDeGastosTarjetasService } from 'src/app/services/tipos-de-gastos-tarjetas.service';
+import { ComentariosProcesosService } from 'src/app/services/comentarios-procesos.service';
 
 @Component({
   selector: 'app-editar-gasto-sin-anticipo',
   templateUrl: './editar-gasto-sin-anticipo.page.html',
   styleUrls: ['./editar-gasto-sin-anticipo.page.scss'],
 })
-export class EditarGastoSinAnticipoPage implements OnInit {
-@Input() nuevoGasto:GastoSinAnticipo
-@Input() tipo:TiposGastos;
-tipoMoneda = [{id:'$',valor:'Dolares'},{id:'¢',valor:'Colones'}]
-formaPago = [{id:'true',valor:'Tarjeta'},{id:'false',valor:'Efectivo'}]
-companias = [];
-file = null;
-readonly:boolean = true;
-centroCostoValido = true;
+export class EditarGastoSinAnticipoPage {
+  @Input() nuevoGasto: GastoSinAnticipo;
+  @Input() tipo: TiposGastos;
+  comentarios: any[]=[];
+  readonly = true;
+
+  sucursales = [];
+
+  tiposGastos: any[] = [];
+  proveedores: any[] = [];
+
+  limiteGeneral = 0;
+  porcentajeTolerancia = 0;
+
+  limitesGenerales = [];
+  limitesPorUsuario = [];
+  limitesMultiples: any[] = [];
+
+  tiempo: '';
+  centrosDeCostos: any[] = [];
+  mostrarCentros = false;
+  proveedor: any = null;
+
+  adjuntos: any[] = [];
+  tarjetas: any[] = [];
   constructor(
-public alertasService:AlertasService,
-public gastosSinAnticiposService:GastosSinAnticipoService,
-public  controlGastosService:ControlGastosService,
-public gestorImagenesService:GestorImagenesService,
-public changeDetector:ChangeDetectorRef,
-public modalctrl:ModalController,
-public popOverCtrl:PopoverController,
-public tiposGastosService:TiposGastosService,
-public usuariosService:UsuariosService,
-public companiasService:CompaniasService,
-public usuariosCentroCostosService:UsuarioCentrosCostosService
-    
-  ) { }
+    public alertasService: AlertasService,
+    public gastosSinAnticiposService: GastosSinAnticipoService,
+    public controlGastosService: ControlGastosService,
+    public gestorImagenesService: GestorImagenesService,
+    public changeDetector: ChangeDetectorRef,
+    public modalCtrl: ModalController,
+    public popOverCtrl: PopoverController,
+    public tiposGastosService: TiposGastosService,
+    public usuariosService: UsuariosService,
+    public companiasService: CompaniasService,
+    public usuariosCentroCostosService: UsuarioCentrosCostosService,
+    public limitesService: LimiteCuentasGastosService,
+    public proveedoresService: ProveedoresService,
+    public sucursalesService: SucursalesService,
+    public gestorArchivosService: GestorImagenesService,
+    public cuentasGastosService: CuentasGastosService,
+    public adjuntosProcesosService: AdjuntosProcesosService,
+    public tarjetasService: TarjetasService,
+    public tiposGastosTarjetasService: TiposDeGastosTarjetasService,
+    public comentatiosProcesosService: ComentariosProcesosService
+  ) {}
 
- async  ngOnInit() {
- 
-    this.companiasService.syncGetCompaniasToPromise().then(companias =>{
+  async ionViewWillEnter() {
+    //  this.montoAnterior = this.nuevoGasto.monto;
+    // this.nuevoGasto.tiempo = this.nuevoGasto.tiempo
+    //   ? this.nuevoGasto.tiempo.trim()
+    //   : '';
 
-      companias.forEach( compania =>{
-let data = {
-  id:compania.nombre,
-  valor:compania.nombre
-}
-this.companias.push(data)
-      })
-    })
-    console.log(this.nuevoGasto)
-    let gastos = await this.companiasService.syncGetCompaniaCuentaGastos(this.nuevoGasto.compania);
-    let i = gastos.findIndex( gasto => gasto.gasto == this.nuevoGasto.iD_TIPO_GASTO);
-    if(i >=0) this.tiposGastosService.tipo = gastos[i];
-    this.nuevoGasto.tiempo =   this.nuevoGasto.tiempo ? this.nuevoGasto.tiempo.trim() : '';
+    const gastos = this.cuentasGastosService.cuentasGastos;
+    const i = gastos.findIndex(
+      (gasto) => gasto.cuentA_ID === this.nuevoGasto.iD_CUENTA_GASTO
+    );
+    if (i >= 0) {
+      this.tiposGastosService.tipo = gastos[i];
+      console.log(gastos[i], 'tipo');
+    }
+    if (this.nuevoGasto.estado === 'R') {
+      this.alertasService.message(
+        environment.appName,
+        'El gasto ha sido rechazado. Por favor, revisa los comentarios.'
+      );
+    }
+    await this.cargarAdjuntos();
+    await this.cargarSucursales();
+    await this.cargarCentrosDeCosto();
+    this.cargarComentarios();
   }
-  
+
+  async cargarAdjuntos() {
+    const adjuntos =
+      await this.adjuntosProcesosService.syncGetAdjuntosByIdProcesoToPromise(
+        this.nuevoGasto.id,
+        'GSAL'
+      );
+    this.adjuntos = adjuntos;
+    console.log('this.adjuntos', this.adjuntos);
+  }
   async actualziarGasto() {
-   
-    if(Number(this.nuevoGasto.monto)  <= 0) return  this.alertasService.message('SD1 Móvil','Lo sentimos el monto debe ser mayor a 0');  
-    if(!this.nuevoGasto.compania) return this.alertasService.message('SD1 Móvil','Debe seleccionar una compañia para continuar!.');
-   if(this.nuevoGasto.estatus != 'I'){
-    this.nuevoGasto.estatus = 'P';
-   }
-
-    this.alertasService.presentaLoading('Guardando cambios...')
-    this.nuevoGasto.iD_TIPO_GASTO =  this.tiposGastosService.tipo ? this.tiposGastosService.tipo.gasto : this.nuevoGasto.iD_TIPO_GASTO;
-    if(this.gestorImagenesService.images.length > 0){
-      this.nuevoGasto.adjunto = this.gestorImagenesService.images[0].fileName
-
+    if (Number(this.nuevoGasto.monto) <= 0) {
+      return this.alertasService.message(
+        environment.appName,
+        'Lo sentimos el monto debe ser mayor a 0'
+      );
     }
 
-    await this.gastosSinAnticiposService.syncPutGastoSinAnticipoToPromise(this.nuevoGasto);
+    if (this.nuevoGasto.estado !== 'I') {
+      this.nuevoGasto.estado = 'P';
+    }
 
-    //this.controlGastosService.limpiarDatos();
-    //await this.controlGastosService.syncTiposGastos();
-    //this.controlGastosService.gastoSinAnticipo = true;
-    //await this.controlGastosService.sincronizarGastos();
+    this.alertasService.presentaLoading('Guardando cambios...');
+    this.nuevoGasto.iD_CUENTA_GASTO = this.tiposGastosService.tipo
+      ? this.tiposGastosService.tipo.gasto
+      : this.nuevoGasto.iD_CUENTA_GASTO;
+    if (this.gestorImagenesService.images.length > 0) {
+      this.nuevoGasto.adjunto = this.gestorImagenesService.images[0].fileName;
+    }
 
+    await this.gastosSinAnticiposService.syncPutGastoSinAnticipoToPromise(
+      this.nuevoGasto
+    );
     this.regresar();
     this.alertasService.loadingDissmiss();
-    this.alertasService.message('SD1 Móvil', 'Gasto Actualizado!.')
-  }
-  borrarImagen() {
-
-    this.gestorImagenesService.reset()
+    this.alertasService.message(environment.appName, 'Gasto Actualizado!.');
   }
 
-  cargarImagen() {
-    this.gestorImagenesService.startUpload();
-  }
-  adjuntarImagen( ){
-    
-    this.gestorImagenesService.alertaCamara().then(resp =>{
-      console.log('done')
-      console.log('resp')
- 
-      this.changeDetector.detectChanges();
-    
-     })
-   
-  }
   regresar() {
-    this.modalctrl.dismiss();
+    this.modalCtrl.dismiss();
   }
-  borrarAdjunto() {
-    if (this.gestorImagenesService.images.length > 0) {
-      this.gestorImagenesService.deleteImage(this.gestorImagenesService.images[0])
-    }
-  }
-
 
   async calendarioPopOver() {
     const popover = await this.popOverCtrl.create({
@@ -122,77 +148,207 @@ this.companias.push(data)
       cssClass: 'my-custom-class',
       translucent: true,
       componentProps: {
-        fecha: this.nuevoGasto.fecha
-      }
+        fecha: this.nuevoGasto.fecha,
+      },
     });
     await popover.present();
 
     const { data } = await popover.onDidDismiss();
 
-    if (data != undefined) {
- 
-      this.nuevoGasto.fecha = data.fecha;
+    if (data !== undefined) {
+      const fechaInicial = new Date(this.controlGastosService.fechaInicioMes);
+      fechaInicial.setHours(0, 0, 0, 0);
+      const fechaCorte = new Date(this.controlGastosService.fechaFinMes);
+      fechaCorte.setHours(0, 0, 0, 0);
+      const nuevaFecha = new Date(data.fecha);
+      nuevaFecha.setHours(0, 0, 0, 0);
+      if (nuevaFecha.getTime() > fechaCorte.getTime()) {
+        this.usuariosService.presentAlert(
+          environment.appName,
+          'La fecha no pude ser mayor que la fecha de corte.'
+        );
+        return;
+      }
+      if (nuevaFecha.getTime() < fechaInicial.getTime()) {
+        this.usuariosService.presentAlert(
+          environment.appName,
+          'La fecha no pude ser menor que la fecha de inicial.'
+        );
+        return;
+      }
+      this.nuevoGasto.fecha = nuevaFecha;
       this.nuevoGasto.fecha.setHours(0, 0, 0, 0);
-
-
     }
   }
-  
- companiasChange($event){
-   this.usuariosCentroCostosService.syncGetUsuarioCentroCostoToPromise(this.usuariosService.usuario.usuario).then(centros =>{
-    let i =  centros.filter(centro => centro.coD_COMPANIA == $event.detail.value)
-    if(i.length == 0){
-      this.centroCostoValido = false;
-      return this.alertasService.message('SD1 Móvil','Lo sentimos no tiene centros de costos para esta compañia, por favor agregar el centro de costo!..')
-    }else{
-      this.centroCostoValido = true;
-      this.nuevoGasto.centrO_COSTOS = i[0].centrO_COSTO;
-    }
-  })
 
- }
- // Convert money to percentage
+  async deleteGastoSinAnticipo() {
+    await this.gastosSinAnticiposService.syncDeleteGastoSinAnticipoToPromise(
+      this.nuevoGasto.id
+    );
+    this.controlGastosService.accionGasto = true;
+    this.controlGastosService.sincronizarGastos();
+
+    this.modalCtrl.dismiss(true);
+    this.alertasService.loadingDissmiss();
+  }
+
+  async cargarCentrosDeCosto() {
+    if (!this.gastosSinAnticiposService.periodo.iD_SUCURSAL) {
+      return;
+    }
+    this.centrosDeCostos = [];
+    let centrosCostosSucursales = [];
+    centrosCostosSucursales =
+      await this.usuariosCentroCostosService.syncGetCentrosDeCostoToPromise(
+        'S',
+        this.gastosSinAnticiposService.periodo.iD_SUCURSAL
+      );
+    this.centrosDeCostos = this.centrosDeCostos.concat(
+      centrosCostosSucursales,
+      this.usuariosCentroCostosService.centrosCostosUsuario,
+      this.usuariosCentroCostosService.centrosCostosUsuarioDepartamento
+    );
+  }
+  async cargarSucursales() {
+    const sucursales =
+      await this.sucursalesService.syncGetSucursalesToPromise();
+    if (this.usuariosService.usuario.iD_SUCURSAL === 1) {
+      this.sucursales = sucursales.filter(
+        (s) => s.id !== this.usuariosService.usuario.iD_SUCURSAL
+      );
+    } else {
+      this.sucursales = sucursales.filter(
+        (s) => s.id === this.usuariosService.usuario.iD_SUCURSAL
+      );
+    }
+  }
+  percentageToMoney($event) {
+    this.nuevoGasto.montoiva =
+      ($event.detail.value / 100) * this.nuevoGasto.monto;
+  }
+  companiasChange($event) {
+    this.usuariosCentroCostosService
+      .syncGetCentrosDeCostoToPromise('S', $event.detail.value)
+      .then((centros: any) => {
+        this.cargarCentrosDeCosto();
+      });
+  }
   moneyToPercentage($event) {
-    this.nuevoGasto.porcentajeiva =  ($event.detail.value * 100 ) / this.nuevoGasto.monto;
- }
- percentageToMoney($event) {
-  this.nuevoGasto.montoiva =  ($event.detail.value / 100) * this.nuevoGasto.monto;
-}
-  async tiposGastosModal(ngForm:NgForm){
-    let compania  = ngForm.value.compania;
-    if(!compania) return this.alertasService.message('SD1 Móvil','Debe seleccionar una compañia para continuar!.');
-  await  this.tiposGastosService.tiposGastosModal(compania)
-
+    this.nuevoGasto.porcentajeiva =
+      ($event.detail.value * 100) / this.nuevoGasto.monto;
   }
-  async deleteGastoSinAnticipo(){
-    await this.gastosSinAnticiposService.syncDeleteGastoSinAnticipoToPromise(this.nuevoGasto.id);
-    this.controlGastosService.accionGasto  = true;
-     this.controlGastosService.sincronizarGastos();
-   
-     this.modalctrl.dismiss(true)
-     this.alertasService.loadingDissmiss();
-   }
+  adjuntarImagen() {
+    this.gestorArchivosService.seleccionarArchivo().then(async (numeroConsecutivo) => {
+      this.changeDetector.detectChanges();
+      await this.gestorArchivosService.enviarArchivos(
+        this.nuevoGasto.id,
+        'GSL'
+      );
+      this.cargarAdjuntos();
+    });
+  }
+  adjuntarImagen222() {
+    this.gestorArchivosService.seleccionarArchivo().then(async (resp) => {
+      this.changeDetector.detectChanges();
+      await this.gestorArchivosService.enviarArchivos(
+        this.nuevoGasto.id,
+        'GSAL'
+      );
+      this.cargarAdjuntos();
+    });
+  }
 
-   calcularMonto(){
-    let montoAlimentacion =  this.nuevoGasto.tiempo == 'D' ? 3500 : 4500;
-    let montoHospedaje =  40000;
-    if( this.nuevoGasto.monto >  montoAlimentacion && this.tiposGastosService.tipo && this.tiposGastosService.tipo.gasto == 'G001'){
-      setTimeout( () =>{
-        this.nuevoGasto.monto = 0;
-        this.nuevoGasto.porcentajeiva = 0;
-        this.nuevoGasto.montoiva = 0;
-       }, 100)
-      this.alertasService.message('SD1 Móvil!','El monto excede el límite permitido.');
-      return
+  calcularMonto() {
+    if (!this.tiposGastosService.tipo) {
+      return;
     }
-    if( this.nuevoGasto.monto >  montoHospedaje && this.tiposGastosService.tipo && this.tiposGastosService.tipo.gasto == 'G007'){
-   setTimeout( () =>{
-    this.nuevoGasto.monto = 0;
+
     this.nuevoGasto.porcentajeiva = 0;
     this.nuevoGasto.montoiva = 0;
-   }, 100)
-      this.alertasService.message('SD1 Móvil!','El monto excede el límite permitido.');
-      return
+
+    // Solo aplicamos el límite si limiteGeneral > 0
+    if (this.limiteGeneral > 0) {
+      const limiteAjustado =
+        this.limiteGeneral *
+        (1 +
+          (this.porcentajeTolerancia > 0
+            ? this.porcentajeTolerancia / 100
+            : 0));
+
+      if (this.nuevoGasto.monto > limiteAjustado) {
+        setTimeout(() => {
+          this.nuevoGasto.monto = 0;
+          this.nuevoGasto.porcentajeiva = 0;
+          this.nuevoGasto.montoiva = 0;
+        }, 100);
+
+        this.alertasService.message(
+          environment.appName,
+          `El monto excede el límite permitido de ${limiteAjustado.toFixed(2)}.`
+        );
+        return;
+      }
     }
+  }
+
+  limitesUsuario($event) {
+    const limite = $event.detail.value;
+    this.limiteGeneral = limite.montO_LIMITE;
+    this.porcentajeTolerancia = limite.porcentajE_TOLERANCIA;
+  }
+  limiteMultiple($event) {
+    const limite = $event.detail.value;
+    this.limiteGeneral = limite.montO_LIMITE;
+    this.porcentajeTolerancia = limite.porcentajE_TOLERANCIA;
+  }
+  async proveedorSeleccionado(event: any) {
+    const proveedor = event.detail.value; // Extract the selected provider object
+    console.log('Proveedor seleccionado:', proveedor);
+
+    if (!proveedor) {
+      return;
+    } // Prevent errors if no provider is selected
+    this.nuevoGasto.proveedor = proveedor.nombrE_PROVEEDOR;
+    const centrosCostosUsuarioDepartamento =
+      await this.usuariosCentroCostosService.syncGetCentrosDeCostoToPromise(
+        'P',
+        proveedor.id
+      );
+
+    if (centrosCostosUsuarioDepartamento.length > 0) {
+      this.centrosDeCostos = this.centrosDeCostos.concat(
+        centrosCostosUsuarioDepartamento
+      );
+    }
+
+    this.mostrarCentros = true;
+  }
+
+  async centrosDeCosto() {
+    const modal = await this.modalCtrl.create({
+      component: CentrosDeCostosPage,
+      componentProps: {
+        centrosDeCostos: this.centrosDeCostos,
+      },
+      mode: 'ios',
+      initialBreakpoint: 0.55,
+      breakpoints: [0, 0.25, 0.5, 0.75],
+    });
+    await modal.present();
+    const { data } = await modal.onDidDismiss();
+    if (data !== undefined) {
+      this.nuevoGasto.iD_CENTRO_COSTO = data.id;
+      this.nuevoGasto.centrO_COSTOS = data.centrO_COSTO;
+    }
+  }
+
+  async cargarComentarios() {
+    let comentarios =
+      await this.comentatiosProcesosService.syncGetComentariosProcesoByIdToPromise(
+        this.nuevoGasto.id,
+        'GSAL'
+      );
+    this.comentarios = comentarios;
+    console.log('comentarios', comentarios);
   }
 }

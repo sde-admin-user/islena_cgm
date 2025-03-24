@@ -5,12 +5,11 @@ import { StatusBar } from '@capacitor/status-bar';
 import { Router } from '@angular/router';
 import { ConfiguracionesServiceService } from './services/configuraciones-service.service';
 import { UsuariosService } from './services/usuarios.service';
-import { EstadosCuentaPage } from './pages/estados-cuenta/estados-cuenta.page';
 import { InformacionPage } from './pages/informacion/informacion.page';
 import { MiPerfilPage } from './pages/mi-perfil/mi-perfil.page';
 import { ControlGastosService } from './services/control-gastos.service';
 import { UsuarioCentrosCostosService } from './services/usuario-centros-costos.service';
-import { UsuarioCentroCosto } from './models/usuarioCentroCosto';
+
 @Component({
   selector: 'app-root',
   templateUrl: 'app.component.html',
@@ -35,7 +34,7 @@ export class AppComponent implements OnInit {
     { title: 'Información', url: 'informacion', icon: 'information-circle' },
     { title: 'Cerrar Sesión', url: 'salir', icon: 'exit' },
   ];
-  class: boolean = false;
+  class = false;
   width: number;
   url = '';
   showMenu = false;
@@ -55,30 +54,26 @@ export class AppComponent implements OnInit {
 
   ngOnInit() {
     if (!this.platform.is('mobileweb')) {
-      // StatusBar.setOverlaysWebView({overlay:false})
-      // StatusBar.setBackgroundColor({color:'#fab022'});
+      StatusBar.setOverlaysWebView({ overlay: false });
+      StatusBar.setBackgroundColor({ color: '#fab022' });
     }
   }
-  // REMVOE MENU ON BIGGER SCREENS
   menuAction(url) {
-    console.log('url', url);
     this.class = false;
     this.configuracionesService.menu = false;
-    if (url == 'perfil') {
+    if (url === 'perfil') {
       this.miPerfil();
-    } else if (url == 'salir') {
+    } else if (url === 'salir') {
       this.cerrarSesion();
-    } else if (url == 'informacion') {
+    } else if (url === 'informacion') {
       this.informacion();
-    } else if (url == '/inicio/control-estados-cuenta') {
-      this.estadosDeCuenta();
     } else {
       this.router.navigateByUrl(url, { replaceUrl: true });
     }
   }
   async miPerfil() {
     this.modalCtrl.dismiss();
-    let modal = await this.modalCtrl.create({
+    const modal = await this.modalCtrl.create({
       component: MiPerfilPage,
     });
 
@@ -89,7 +84,7 @@ export class AppComponent implements OnInit {
   }
   async informacion() {
     this.modalCtrl.dismiss();
-    let modal = await this.modalCtrl.create({
+    const modal = await this.modalCtrl.create({
       component: InformacionPage,
     });
 
@@ -123,14 +118,11 @@ export class AppComponent implements OnInit {
     if (this.width > 768) {
       this.large = true;
       this.small = false;
-      //this.class = true;
-      // this.menuCtrl.toggle('myMenu');
       this.small = false;
     } else {
       this.class = false;
       this.large = false;
       this.small = true;
-      // this.menuCtrl.toggle('myMenu');
     }
   }
 
@@ -141,17 +133,6 @@ export class AppComponent implements OnInit {
     this.configuracionesService.menu = !this.configuracionesService.menu;
   }
   // CHECKS SCREEN RESIZE LIVE
-  async estadosDeCuenta() {
-    this.modalCtrl.dismiss();
-    let modal = await this.modalCtrl.create({
-      component: EstadosCuentaPage,
-    });
-
-    await modal.present();
-    const { data } = await modal.onDidDismiss();
-    if (data !== undefined) {
-    }
-  }
   @HostListener('window:resize', ['$event'])
   private onResize(event) {
     this.width = event.target.innerWidth;

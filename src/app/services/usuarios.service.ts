@@ -9,24 +9,32 @@ import { Usuarios } from '../models/usuarios';
   providedIn: 'root'
 })
 export class UsuariosService {
+  usuarios:any[]=[];
 
   usuario: UsuariosSoftland = null;
-  CorreoVerificacion:string = ''; 
+  CorreoVerificacion:string = '';
   loading: HTMLIonLoadingElement;
   isLoading = false;
 
   constructor(
-    
+
     public loadingCtrl: LoadingController,
                public alertCtrl: AlertController,
-               public http: HttpClient  
-               
-               
-               
+               public http: HttpClient
+
+
+
                ) {
     if (localStorage.getItem('d1Usuario')){
       this.usuario = JSON.parse(localStorage.getItem('d1Usuario'));
     }
+  }
+  private getUsuarios() {
+    let URL = this.getIRPURL('get/usuarios','');
+    return this.http.get<Usuarios[]>(URL);
+  }
+  syncGetUsuariosToPromise() {
+    return this.getUsuarios().toPromise();
   }
   private getIRPURL( api: string, id: string ){
     let test: string = '';
@@ -116,7 +124,7 @@ export class UsuariosService {
         console.log(URL)
         return this.http.get<Usuarios[]>(URL);
   }
-   
+
 getUsuarioToPromise(correo){
 
   return this.getUsuario(correo).toPromise();

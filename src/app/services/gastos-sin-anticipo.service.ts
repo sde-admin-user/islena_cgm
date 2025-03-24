@@ -2,11 +2,13 @@ import { Injectable } from '@angular/core';
 import { GastoSinAnticipo } from '../models/gastoSinAnticipo';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environments/environment';
- 
+
 @Injectable({
   providedIn: 'root'
 })
 export class GastosSinAnticipoService {
+  periodo = null;
+  usuarioPeriodo = null;
   gastos: GastoSinAnticipo[] = [];
   constructor(
     public http: HttpClient
@@ -23,7 +25,7 @@ export class GastosSinAnticipoService {
     console.log(URL);
     return URL;
   }
-  private getGastosSinAnticipo(id: string , estado: string, value1: string, value2: string) {
+  private getGastosSinAnticipo(id: number , estado: string, value1: string, value2: string) {
     let URL = this.getIRPURL(environment.getGastosSinAnticipoURL, '');
     URL = URL +id + '&estado=' + estado+`&valor1=${value1}`+`&valor2=${value2}`;
     console.log('URL', URL)
@@ -37,7 +39,7 @@ export class GastosSinAnticipoService {
     return this.http.get<GastoSinAnticipo[]>(URL);
 
   }
- 
+
   private deleteGastoSinAnticipo(id:number){
     let URL = this.getIRPURL(environment.deleteGastosSinAnticipos,'');
         URL = URL + id;
@@ -50,7 +52,7 @@ export class GastosSinAnticipoService {
         }
     return this.http.delete(URL,options);
   }
-syncGetGastosSinAnticipoToPromise(id: string , estado: string, value1: string, value2: string){
+syncGetGastosSinAnticipoToPromise(id: number , estado: string, value1: string, value2: string){
 
   return this.getGastosSinAnticipo(id,estado,value1,value2).toPromise();
 }
@@ -66,7 +68,7 @@ syncGetGastosSinAnticipoTipoToPromise(id: string , tipo: string, identificador: 
         'Content-Type': 'application/json',
         'Accept': 'application/json',
         'Access-Control-Allow-Origin': '*'
-      } 
+      }
     };
     console.log(JSON.stringify(gastoSinAnticipo));
     return this.http.post(URL, JSON.stringify(gastoSinAnticipo), options);
@@ -92,11 +94,11 @@ syncGetGastosSinAnticipoTipoToPromise(id: string , tipo: string, identificador: 
     return this.putGastoConAnticipo(gastoSinAnticipo).toPromise();
   }
 
- 
 
-  async sincronizarGastosSinAnticipos(usuario:string, valor1:string, valor2:string) {
-   return this.syncGetGastosSinAnticipoToPromise(usuario,'',valor1,valor2);
-   
+
+  async sincronizarGastosSinAnticipos(id:number, valor1:string, valor2:string) {
+   return this.syncGetGastosSinAnticipoToPromise(id,'',valor1,valor2);
+
   }
 
   syncDeleteGastoSinAnticipoToPromise(id:number){

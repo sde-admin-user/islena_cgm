@@ -1,0 +1,16 @@
+<ion-header mode="ios">
+  <ion-toolbar mode="md" class="ion-text-center">
+    <ion-title><strong>centros-de-costos</strong></ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-item
+    (click)="retornar(centro)"
+    detail
+    lines="full"
+    *ngFor="let centro of centrosDeCostos"
+  >
+    <ion-label>{{ centro.nombrE_CENTRO_COSTO}}</ion-label>
+  </ion-item>
+</ion-content>

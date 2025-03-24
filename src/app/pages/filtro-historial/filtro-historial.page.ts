@@ -87,33 +87,33 @@ readonly:boolean = true;
     const { data } = await popover.onDidDismiss();
 
     if (data != undefined) {
- 
+
       fecha == 'fechaInicial' ? this.fechaInicial = new Date(data.fecha) : this.fechaFinal= new Date(data.fecha);
-   
+
 
     }
   }
-  filtroEstado(fFiltro:NgForm, $event){ 
+  filtroEstado(fFiltro:NgForm, $event){
     console.log($event, 'event')
     this.estado = fFiltro.value.estado;
-    
+
   }
 
  async  buscarGastoAnticipo($event){
     let gastos = await this.gastosConAnticipoService.syncGetUsuarioGastosConAnticiporeferenciaToPromise($event.detail.value)
-    
+
      this.anticiposService.syncGetVistaAnticipoReferenciaToPromise($event.detail.value).then( resp =>{
       this.modalCtrl.dismiss({
         vistaAnticipo:resp[0],
         gastos:gastos
       })
     })
-   
+
   }
-  filtroGastoConAnticipo(fFiltro:NgForm, $event){ 
+  filtroGastoConAnticipo(fFiltro:NgForm, $event){
     console.log($event, 'event')
 
-    
+
     this.estado = 'null';
     this.referencia = '';
     this.anticipo= null;
@@ -129,13 +129,13 @@ readonly:boolean = true;
     }else{
       this.gastosConAnticipo = false
     }
-    
+
  */
   }
  async  filtrarGastos(fFiltro:NgForm){
   if(  this.estado = 'null')   this.estado = '';
 if(!this.anticipo){
-  let gastos = await this.gastosSinAnticipoService.syncGetGastosSinAnticipoToPromise(this.usuariosService.usuario.usuario, this.estado, this.fechaInicial.toISOString().split('T')[0], this.fechaFinal.toISOString().split('T')[0])
+  let gastos = await this.gastosSinAnticipoService.syncGetGastosSinAnticipoToPromise(this.usuariosService.usuario.id, this.estado, this.fechaInicial.toISOString().split('T')[0], this.fechaFinal.toISOString().split('T')[0])
   console.log('gastos sin anticipo', gastos)
   this.modalCtrl.dismiss({
     vistaAnticipo:null,

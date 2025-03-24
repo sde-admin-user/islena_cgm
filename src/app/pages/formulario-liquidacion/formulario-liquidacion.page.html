@@ -1,108 +1,84 @@
- 
- 
-
-  
 <ion-header mode="ios" class="ion-no-border">
   <ion-toolbar mode="md">
-   <ion-button slot="start" (click)="regresar()" fill="clear">
-     <ion-icon size="large" name="close-outline"></ion-icon>
-   </ion-button>
-   <ion-title>Formulario Liquidación</ion-title>
-   
-    
+    <ion-button slot="start" (click)="regresar()" fill="clear">
+      <ion-icon size="large" name="close-outline"></ion-icon>
+    </ion-button>
+    <ion-title>Formulario Liquidación</ion-title>
   </ion-toolbar>
- 
- </ion-header>
+</ion-header>
 
+<ion-content *ngIf="anticiposService.vistaAnticipo">
+  <ion-grid class="content-container">
+    <ion-row>
+      <ion-col size="12" class="title-section">
+        <h1>Liquidaciones,</h1>
+        <h3>Gastos {{anticiposService.vistaAnticipo ? 'Con Anticipo' : ' Sin Anticipo'}}</h3>
+      </ion-col>
+      <ion-col size="12">
+        <form *ngIf="anticiposService.vistaAnticipo.restante > 0" #fLiquidaciones="ngForm" class="form-container">
+          <p class="instruction-text">
+            Si desea liquidar los gastos y proceder con el sobrante de
+            <span *ngIf="anticiposService.vistaAnticipo && anticiposService.anticipo">
+              {{anticiposService.vistaAnticipo.restante | colones : 2 : '.' : ',' : anticiposService.anticipo ? anticiposService.anticipo.moneda : '¢'}},
+            </span>
+            por favor completar el formulario adjunto y dale click al botón de liquidar
+          </p>
 
+          <ion-item lines="none"  class="custom-item">
+            <ion-label>Metodo Devolución</ion-label>
+            <ion-select name="metodO_DEVOLUCION" [(ngModel)]="sobrante.metodO_DEVOLUCION" placeholder="Seleccionar" interface="action-sheet" class="custom-select">
+              <ion-select-option *ngFor="let metodo of metodoDevolucion" [value]="metodo.id">{{metodo.valor}}</ion-select-option>
+            </ion-select>
+          </ion-item>
 
-<ion-content  *ngIf="anticiposService.vistaAnticipo">
-<ion-grid >
-  <ion-row>
-    <ion-col size="12">
+          <ion-item *ngIf="sobrante.metodO_DEVOLUCION == 'S'" class="custom-item" lines="none">
+            <ion-label>Telefono</ion-label>
+            <ion-input name="telefono" type="text" [(ngModel)]="sobrante.telefono" ></ion-input>
+          </ion-item>
 
-      <h1>Liquidaciones,</h1>
-      <h3>Gastos {{anticiposService.vistaAnticipo ? 'Con Anticipo' : ' Sin Anticipo'}}</h3>
-      
-    
+          <ion-item lines="none" *ngIf="sobrante.metodO_DEVOLUCION == 'T' || sobrante.metodO_DEVOLUCION == 'D'" class="custom-item">
+            <ion-label>Cuenta</ion-label>
+            <ion-input name="cuenta" type="text" [(ngModel)]="sobrante.cuenta" ></ion-input>
+          </ion-item>
+        </form>
+      </ion-col>
 
-    </ion-col>
-    <ion-col size="12">
+      <ion-col size="12">
+        <form *ngIf="anticiposService.vistaAnticipo.excedente > 0" #fLiquidaciones="ngForm" class="form-container">
+          <p class="instruction-text">
+            Si desea liquidar los gastos y proceder con el excedente de
+            <span *ngIf="anticiposService.vistaAnticipo && anticiposService.anticipo">
+              {{anticiposService.vistaAnticipo.excedente | colones : 2 : '.' : ',' : anticiposService.anticipo ? anticiposService.anticipo.moneda : '¢'}},
+            </span>
+            por favor completar el formulario adjunto y dale click al botón de liquidar
+          </p>
 
-      <form  *ngIf="anticiposService.vistaAnticipo.restante > 0"   #fLiquidaciones="ngForm">
-      
-        <p style="margin-bottom: 1rem;margin-top:1rem;">  Si desea liquidar los gastos y proceder con el sobrante de  <span *ngIf="anticiposService.vistaAnticipo && anticiposService.anticipo ">
-    
-          {{anticiposService.vistaAnticipo.restante | colones : 2 : '.' : ',' :   anticiposService.anticipo ? anticiposService.anticipo.moneda : '¢' }},
-        </span> por favor completar el formulario adjunto y dale click al botón de liquidar</p>
-       
-        <ion-item>
-          <ion-label>Metodo Devolución</ion-label>
-          <ion-select name="metodO_DEVOLUCION"   [(ngModel)]="sobrante.metodO_DEVOLUCION"    placeholder="Seleccionar">
-            <ion-select-option *ngFor="let metodo of metodoDevolucion" [value]="metodo.id">{{metodo.valor}}</ion-select-option>
-           
-          </ion-select>
-        </ion-item>
-       
-        <ion-item *ngIf="sobrante.metodO_DEVOLUCION == 'S'" >
-          <ion-label>Telefono</ion-label>
-          <ion-input name="telefono"   type="text"  [(ngModel)]="sobrante.telefono"></ion-input>
-           
-        </ion-item>
-        <ion-item *ngIf="sobrante.metodO_DEVOLUCION == 'T' || sobrante.metodO_DEVOLUCION == 'D'">
-          <ion-label>Cuenta</ion-label>
-          <ion-input name="cuenta"      type="text" [(ngModel)]="sobrante.cuenta"></ion-input>
-        </ion-item>
-       
-       
-      </form>
-    
+          <ion-item class="custom-item">
+            <ion-label>Metodo Devolución</ion-label>
+            <ion-select name="metodO_DEVOLUCION" [(ngModel)]="excedente.metodO_DEVOLUCION" placeholder="Seleccionar" interface="action-sheet" class="custom-select">
+              <ion-select-option *ngFor="let metodo of metodoDevolucion" [value]="metodo.id">{{metodo.valor}}</ion-select-option>
+            </ion-select>
+          </ion-item>
 
+          <ion-item *ngIf="excedente.metodO_DEVOLUCION == 'S'" class="custom-item">
+            <ion-label>Telefono</ion-label>
+            <ion-input name="telefono" type="text" [(ngModel)]="excedente.telefono" ></ion-input>
+          </ion-item>
 
-    </ion-col>
-    <ion-col size="12">
-       
-      <form  *ngIf="anticiposService.vistaAnticipo.excedente > 0"   #fLiquidaciones="ngForm">
-      
-        <p style="margin-bottom: 1rem;margin-top:1rem;">  Si desea liquidar los gastos y proceder con el excedente de  <span *ngIf="anticiposService.vistaAnticipo && anticiposService.anticipo ">
-    
-          {{anticiposService.vistaAnticipo.excedente | colones : 2 : '.' : ',' :   anticiposService.anticipo ? anticiposService.anticipo.moneda : '¢' }},
-        </span> por favor completar el formulario adjunto y dale click al botón de liquidar</p>
-      
-        <ion-item>
-          <ion-label>Metodo Devolución</ion-label>
-          <ion-select name="metodO_DEVOLUCION"   [(ngModel)]="excedente.metodO_DEVOLUCION"    placeholder="Seleccionar">
-            <ion-select-option *ngFor="let metodo of metodoDevolucion" [value]="metodo.id">{{metodo.valor}}</ion-select-option>
-           
-          </ion-select>
-        </ion-item>
-
-
-       
-        <ion-item *ngIf="excedente.metodO_DEVOLUCION == 'S'" >
-          <ion-label>Telefono</ion-label>
-          <ion-input name="telefono"   type="text"  [(ngModel)]="excedente.telefono"></ion-input>
-           
-        </ion-item>
-
-        <ion-item *ngIf="excedente.metodO_DEVOLUCION == 'T' || excedente.metodO_DEVOLUCION == 'D'" >
-          <ion-label>Cuenta</ion-label>
-          <ion-input name="cuenta"      type="text" [(ngModel)]="excedente.cuenta"></ion-input>
-        </ion-item>
-
-
-
-
-      </form>
-    </ion-col>
-  </ion-row>
-</ion-grid>
+          <ion-item *ngIf="excedente.metodO_DEVOLUCION == 'T' || excedente.metodO_DEVOLUCION == 'D'" class="custom-item">
+            <ion-label>Cuenta</ion-label>
+            <ion-input name="cuenta" type="text" [(ngModel)]="excedente.cuenta" ></ion-input>
+          </ion-item>
+        </form>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
 </ion-content>
- 
+
 <ion-footer class="ion-no-border">
   <ion-toolbar>
-<ion-button mode="ios" class="ion-margin"  (click)="liquidarGastos()" expand="block">
-  Liquidar Gastos
-</ion-button>
+    <ion-button mode="ios" class="ion-margin" (click)="liquidarGastos()" expand="block">
+      Liquidar Gastos
+    </ion-button>
   </ion-toolbar>
 </ion-footer>

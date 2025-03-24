@@ -11,10 +11,10 @@
   <ion-avatar >
     <img src="assets/icon/user.svg" />
   </ion-avatar>
-  <ion-label *ngIf="usuariosService.usuario">{{usuariosService.usuario.nombre}}</ion-label>
+  <ion-label *ngIf="usuariosService.usuario">{{usuariosService.usuario.nombre | cortar  | titlecase  }}</ion-label>
 
 
- 
+
  </span>
 
 
@@ -22,7 +22,7 @@
     <ion-button size="large" (click)="notificaciones()" style="margin-right: 0.5rem;"    fill="clear"  >
       <ion-icon     name="notifications-outline"></ion-icon>
      </ion-button>
-       <ion-badge  color="danger" mode="ios" style="position: absolute;right:5px;top:5px;"> {{notificacionesService.notificaciones.length }}</ion-badge>
+       <ion-badge  color="danger" mode="ios" style="position: absolute;right:5px;top:10px;"> {{notificacionesService.notificaciones.length }}</ion-badge>
 
   </span>
 

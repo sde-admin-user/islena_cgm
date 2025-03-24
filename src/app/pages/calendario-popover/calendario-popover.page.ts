@@ -1,33 +1,27 @@
-import { ChangeDetectorRef, Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { PopoverController } from '@ionic/angular';
- 
+
 @Component({
   selector: 'app-calendario-popover',
   templateUrl: './calendario-popover.page.html',
   styleUrls: ['./calendario-popover.page.scss'],
 })
 export class CalendarioPopoverPage implements OnInit {
-  @Input() fecha: Date 
-  calendarioFecha:string
- max = new Date().getFullYear() +3
-  constructor(
-    public popOverCtrl: PopoverController,
-    private cd: ChangeDetectorRef
-  ) { }
+  @Input() fecha: Date;
+  calendarioFecha: string;
+  max = new Date().getFullYear() + 3;
+  constructor(public popOverCtrl: PopoverController) {}
 
   ngOnInit() {
-    this.calendarioFecha = this.fecha.toISOString()
+    this.calendarioFecha = this.fecha.toISOString();
   }
 
- async formatDate(value: any) {
+  async formatDate(value: any) {
     const popover = await this.popOverCtrl.getTop();
-    if (popover){
+    if (popover) {
       return this.popOverCtrl.dismiss({
-        fecha:value
-      })
-
+        fecha: value,
+      });
     }
-     
-   
   }
 }

@@ -1,5 +1,4 @@
 import { Component, HostListener } from '@angular/core';
-import { EstadosCuentaPage } from '../estados-cuenta/estados-cuenta.page';
 import { InformacionPage } from '../informacion/informacion.page';
 import { MiPerfilPage } from '../mi-perfil/mi-perfil.page';
 import { StatusBar } from '@capacitor/status-bar';
@@ -24,11 +23,6 @@ export class InicioPage {
   public appPages = [
     { title: 'Inicio', url: '/inicio/mis-gastos', icon: 'home' },
     {
-      title: 'Centros de Costo',
-      url: '/inicio/centro-costo',
-      icon: 'business',
-    },
-    {
       title: 'Solicitudes',
       url: '/inicio/solicitudes',
       icon: 'file-tray-full',
@@ -37,7 +31,7 @@ export class InicioPage {
     { title: 'Información', url: 'informacion', icon: 'information-circle' },
     { title: 'Cerrar Sesión', url: 'salir', icon: 'exit' },
   ];
-  class: boolean = false;
+  class = false;
   width: number;
   url = '';
   showMenu = false;
@@ -60,29 +54,22 @@ export class InicioPage {
       StatusBar.setBackgroundColor({ color: '#fab022' });
     }
   }
-  // REMVOE MENU ON BIGGER SCREENS
   menuAction(url) {
-    //this.configuracionesService.menu = !this.configuracionesService.menu ;
     this.menuCtrl.toggle('myMenu');
-    //alert('hello')
-    console.log('url', url);
-
     this.class = false;
     this.configuracionesService.menu = false;
-    if (url == 'perfil') {
+    if (url === 'perfil') {
       this.miPerfil();
-    } else if (url == 'salir') {
+    } else if (url === 'salir') {
       this.cerrarSesion();
-    } else if (url == 'informacion') {
+    } else if (url === 'informacion') {
       this.informacion();
-    } else if (url == '/inicio/control-estados-cuenta') {
-      this.estadosDeCuenta();
     } else {
       this.router.navigateByUrl(url, { replaceUrl: true });
     }
   }
   async miPerfil() {
-    let modal = await this.modalCtrl.create({
+    const modal = await this.modalCtrl.create({
       component: MiPerfilPage,
       cssClass: 'ui-modal',
     });
@@ -93,7 +80,7 @@ export class InicioPage {
     }
   }
   async informacion() {
-    let modal = await this.modalCtrl.create({
+    const modal = await this.modalCtrl.create({
       component: InformacionPage,
       cssClass: 'ui-modal',
     });
@@ -130,14 +117,11 @@ export class InicioPage {
     if (this.width > 768) {
       this.large = true;
       this.small = false;
-      //this.class = true;
-      // this.menuCtrl.toggle('myMenu');
       this.small = false;
     } else {
       this.class = false;
       this.large = false;
       this.small = true;
-      // this.menuCtrl.toggle('myMenu');
     }
   }
 
@@ -146,18 +130,6 @@ export class InicioPage {
     this.menuCtrl.toggle('myMenu');
 
     this.configuracionesService.menu = !this.configuracionesService.menu;
-  }
-  // CHECKS SCREEN RESIZE LIVE
-  async estadosDeCuenta() {
-    this.modalCtrl.dismiss();
-    let modal = await this.modalCtrl.create({
-      component: EstadosCuentaPage,
-    });
-
-    await modal.present();
-    const { data } = await modal.onDidDismiss();
-    if (data !== undefined) {
-    }
   }
   @HostListener('window:resize', ['$event'])
   private onResize(event) {

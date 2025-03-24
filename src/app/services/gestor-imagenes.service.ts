@@ -5,11 +5,12 @@ import { AlertasService } from './alertas.service';
 import { Filesystem, Directory } from '@capacitor/filesystem';
 import { LoadingController, Platform, ToastController, ModalController, AlertController, ActionSheetController, ActionSheetButton } from '@ionic/angular';
 import { Camera, CameraResultType, CameraSource, Photo } from '@capacitor/camera';
-import { DetalleImagenPage } from '../pages/detalle-imagen/detalle-imagen.page';
+import { UsuariosService } from './usuarios.service';
+import { AdjuntosProcesosService } from './adjuntos-procesos.service';
 // npm i @capacitor/camera --save --dev
 // npm install @capacitor/filesystem --save --dev
 let IMAGE_DIR = null;
- 
+
 interface LocalFile {
   fileName: string;
   path: string;
@@ -21,6 +22,8 @@ interface LocalFile {
 export class GestorImagenesService {
   newElement:boolean = false;
   images: LocalFile[] = [];
+  imagenes:any[] =[];
+  files: any[] =[];
 imageURL =  "https://dev-coding.com/FUTPLAY_APIS_HOST/PerfilUsuarioUploads/Nelson-33.png";
   constructor(
     public http: HttpClient,
@@ -30,10 +33,12 @@ imageURL =  "https://dev-coding.com/FUTPLAY_APIS_HOST/PerfilUsuarioUploads/Nelso
     public loadingCtrl: LoadingController,
     public toastCtrl: ToastController,
     public alertCtrl: AlertController,
-    public actionSheetCtrl: ActionSheetController
+    public actionSheetCtrl: ActionSheetController,
+    public usuariosService:UsuariosService,
+    public ajuntosProcesosService:AdjuntosProcesosService
   ) { }
 
-  
+
 
 
   cerrarModal(valor){
@@ -41,237 +46,478 @@ imageURL =  "https://dev-coding.com/FUTPLAY_APIS_HOST/PerfilUsuarioUploads/Nelso
       'data':valor
     });
   }
-  async loadFiles() {
-  //  this.images = [];
- 
-    const loading = await this.loadingCtrl.create({
-      message: 'Cargando Datos',
-    });
-    await loading.present();
- 
-    Filesystem.readdir({
-      path: IMAGE_DIR,
-      directory: Directory.Data,
-    }).then(result => {
-      console.log('results', result)
 
-      if(result.files){
-        this.loadFileData(result.files);
+  async alertaCamara() {
+
+    return await this.seleccionarArchivo();
+    const normalBtns: ActionSheetButton[] = [
+      {
+        text: 'Cámara',
+        icon: 'camera-outline',
+        handler: async () => {
+          await this.selectImage('camera', 'camera', false);
+        }
+      },
+      {
+        text: 'Galería',
+        icon: 'images-outline',
+        handler: async () => {
+          await this.selectImage('photos', 'photos', false);
+        }
+      },
+      {
+        text: 'Subir Archivo',
+        icon: 'document-outline',
+        handler: async () => {
+          // Wait for the file selection to complete before proceeding
+          await this.seleccionarArchivo();
+        }
+      },
+      {
+        text: 'Cancelar',
+        icon: 'close-outline',
+        role: 'cancel'
       }
-      
-    },
-      async (err) => {
-        // Folder does not yet exists!
+    ];
+
+    const actionSheet = await this.actionSheetCtrl.create({
+      header: 'OPCIONES',
+      cssClass: 'left-align-buttons',
+      buttons: normalBtns,
+      mode: 'ios'
+    });
+
+    await actionSheet.present();
+    const { data } = await actionSheet.onDidDismiss();
+  }
+  async seleccionarArchivo(): Promise<string | null> {
+    return new Promise((resolve) => {
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = 'image/*,application/pdf,application/xml,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel';
+      input.multiple = true;
+
+      input.onchange = async (event: Event) => {
+        const target = event.target as HTMLInputElement;
+        let numeroConsecutivo: string | null = null;
+
+        if (target.files && target.files.length > 0) {
+          console.log('Archivos seleccionados:', target.files);
+
+          // Filtrar archivos válidos
+          const validFiles = Array.from(target.files).filter(file => {
+            const esValido = this.esArchivoValido(file);
+            if (!esValido) {
+              console.warn('Archivo no válido:', file.name, 'Tipo:', file.type);
+            }
+            return esValido;
+          });
+
+          if (validFiles.length > 0) {
+            for (const file of validFiles) {
+              console.log('Procesando archivo:', file.name);
+              await this.procesarArchivo(file);
+
+              // Manejo de XML para extraer el Número Consecutivo
+              if (file.type === 'application/xml' || file.name.endsWith('.xml')) {
+                numeroConsecutivo = await this.extraerNumeroConsecutivo(file);
+              }
+            }
+          } else {
+            console.error('No se seleccionaron archivos válidos.');
+          }
+        }
+        resolve(numeroConsecutivo);
+      };
+
+      input.click();
+    });
+  }
+
+  async extraerNumeroConsecutivo(file: File): Promise<string | null> {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parser = new DOMParser();
+          const xmlDoc = parser.parseFromString(reader.result as string, "application/xml");
+
+          // Validación de errores en el XML
+          if (xmlDoc.getElementsByTagName("parsererror").length > 0) {
+            console.error("Error al parsear el XML:", reader.result);
+            return resolve(null);
+          }
+
+          const consecutivoNode = xmlDoc.querySelector("NumeroConsecutivo");
+          resolve(consecutivoNode ? consecutivoNode.textContent : null);
+        } catch (error) {
+          console.error("Error al procesar el XML:", error);
+          resolve(null);
+        }
+      };
+      reader.onerror = () => {
+        console.error("Error al leer el archivo XML.");
+        resolve(null);
+      };
+      reader.readAsText(file);
+    });
+  }
+
+  async seleccionarArchivo222(): Promise<void> {
+    return new Promise((resolve, reject) => {
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = 'image/*,application/pdf,application/xml,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel';
+      input.multiple = true; // Allow multiple file selection
+
+      input.onchange = async (event: Event) => {
+        const target = event.target as HTMLInputElement;
+        if (target.files && target.files.length > 0) {
+          // Filter valid files based on type
+          const validFiles = Array.from(target.files).filter(file => this.esArchivoValido(file));
+
+          if (validFiles.length > 0) {
+            for (let i = 0; i < validFiles.length; i++) {
+              const file = validFiles[i];
+              console.log('Archivo seleccionado:', file);
+              await this.procesarArchivo(file); // Process each file
+            }
+          } else {
+            console.log('No se seleccionaron archivos válidos.');
+          }
+        }
+        resolve(); // Resolve the promise once file processing is done
+      };
+
+      input.click(); // Open file selection dialog
+    });
+  }
+  esArchivoValido(file: File): boolean {
+    const validTypes = [
+      'image/',
+      'application/pdf',
+      'application/xml',
+      'text/xml', // ✅ Agregado para que acepte archivos XML correctamente
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      'application/vnd.ms-excel'
+    ];
+
+    // Validar archivos sin tipo definido (ejemplo: .xml en Chrome)
+    if (!file.type) {
+      return file.name.endsWith('.xml'); // Aceptar XML basado en el nombre del archivo
+    }
+
+    return validTypes.some(type => file.type.startsWith(type));
+  }
+
+  // Validate if the file has a valid type
+  esArchivoValido22(file: File): boolean {
+    const validTypes = ['image/', 'application/pdf', 'application/xml', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/vnd.ms-excel'];
+    return validTypes.some(type => file.type.startsWith(type)); // Check if the file type matches any valid type
+  }
+
+  // Process valid files (images and other files)
+  async procesarArchivo(file: File) {
+    // Add the file to the general files array
+    this.files.push(file);
+
+    // If it is an image, also add it to the images array with base64 encoding
+    if (file.type.startsWith('image/')) {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        // Add the base64 data of the image to the images array
+        this.imagenes.push({ fileName: file.name, data: event.target?.result });
+        console.log('Imagen añadida:', this.imagenes);
+      };
+      reader.readAsDataURL(file); // Convert the image to base64
+    }
+
+    // If it is not an image, handle it differently (e.g., store in a different way)
+    else {
+      // For non-image files, you can process them however you want
+      console.log('Archivo no imagen procesado:', file);
+      // You might want to upload it, store it, or take other actions here
+      // Example: Save the file in a file system or process the data
+    }
+
+    console.log('Archivos:', this.files);
+    console.log('Imágenes:', this.imagenes);
+  }
+
+  async enviarArchivos(idReferencia, tipo) {
+    if (this.files.length === 0) {
+      console.log('No hay archivos para enviar.');
+      return;
+    }
+
+    // Usamos un contador para saber cuándo se han procesado todos los archivos
+    let processedFiles = 0;
+
+    for (let i = 0; i < this.files.length; i++) {
+      // Verificar si el archivo realmente existe
+      if (!this.files[i] || this.files[i].size === 0) {
+        console.log(`El archivo ${i + 1} está vacío o no existe, se omite.`);
+        processedFiles++;
+        continue; // Omitir este archivo
+      }
+
+      const formData = new FormData();
+
+      // Crear un nuevo Blob con el contenido del archivo, preservando su tipo
+      const fileBlob = this.files[i].slice(
+        0,
+        this.files[i].size,
+        this.files[i].type
+      );
+
+      // Crear un nuevo File con el nombre deseado y añadirlo al FormData
+      const newFileName = `${this.files[i].name}`;  // O puedes usar otro nombre según lo necesites
+
+      // Obtener la extensión del archivo de su MIME type (por ejemplo: .jpg, .pdf)
+      const fileExtension = this.files[i].name.split('.').pop();  // Obtener la extensión del archivo
+
+      // Generar un código aleatorio de 10 dígitos
+      const randomCode = Math.floor(1000000000 + Math.random() * 9000000000); // Generar un número aleatorio de 10 dígitos
+
+      // Formatear la etiqueta con el código aleatorio y la extensión
+      const etiqueta = `${randomCode}.${fileExtension}`;
+
+      let adjunto = {
+        id: null,
+        iD_USUARIO:this.usuariosService.usuario.id,
+        iD_REFERENCIA: idReferencia,
+        proceso: tipo,
+        nombrE_ADJUNTO: newFileName,  // Asignamos el nuevo nombre
+        etiqueta: etiqueta , // Asignamos la etiqueta
+        fecha: new Date()
+      };
+await this.ajuntosProcesosService.syncPostAdjuntoProcesoToPromise(adjunto);
+      console.log('adjunto', adjunto);
+
+      const newFile = new File([fileBlob], etiqueta, {
+        type: this.files[i].type,
+      });
+
+      formData.append('file', newFile);
+      formData.append('etiqueta', etiqueta);  // Añadimos la etiqueta al form data
+      formData.append('nombre_adjunto', newFileName);  // Añadimos el nombre al form data
+
+      // Ajusta la URL según el endpoint de tu servidor
+      this.http
+        .post(
+          environment.companyDomainApi + '/cargar/archivo/' + 'CGW/Adjuntos/',
+          formData
+        )
+        .subscribe({
+          next: (response) => {
+            console.log('response', response);
+            processedFiles++;
+            // Si todos los archivos han sido procesados, limpiar la lista de archivos
+            if (processedFiles === this.files.length) {
+              this.files = [];  // Limpiar los archivos una vez procesados
+              console.log('Todos los archivos han sido enviados.');
+            }
+          },
+          error: (error) => {
+            console.log('error', error);
+            processedFiles++;
+            // También limpiamos si ocurre un error, si es necesario
+            if (processedFiles === this.files.length) {
+              this.files = [];  // Limpiar los archivos en caso de error
+            }
+          },
+        });
+    }
+  }
+
+
+
+
+
+
+
+
+    async loadFiles() {
+      // Inicializar el arreglo de imágenes
+      this.imagenes = [];
+
+      const loading = await this.loadingCtrl.create({
+        message: 'Cargando Datos',
+      });
+      await loading.present();
+
+      try {
+        // Leer los archivos en el directorio
+        const result = await Filesystem.readdir({
+          path: IMAGE_DIR,
+          directory: Directory.Data,
+        });
+
+        if (result.files) {
+          // Agregar los archivos encontrados a la lista de imágenes
+          this.imagenes.push(...result.files);
+          console.log('Archivos:', result.files);
+          console.log('Imagenes:', this.imagenes);
+          // Cargar los datos de los archivos
+          await this.loadFileData(result.files);
+        }
+      } catch (err) {
+        // Si la carpeta no existe, crearla
         await Filesystem.mkdir({
           path: IMAGE_DIR,
           directory: Directory.Data,
         });
-      }
-    ).then(_ => {
-      loading.dismiss();
-    });
-
- 
-  }
- 
-  // Get the actual base64 data of an image
-  // base on the name of the file
-  async loadFileData(fileNames: any) {
-    for (let f of fileNames) {
-      const filePath = `${IMAGE_DIR}/${f.name}`;
- 
-      const readFile = await Filesystem.readFile({
-        path: filePath,
-        directory: Directory.Data,
-      });
- let file = {
-  fileName: f.name,
-  path: filePath,
-  data: `data:image/jpeg;base64,${readFile.data}`
-}
-      this.images.push(file);
- 
-
-    }
-  }
-  async alertaCamara(){
-  
-  
-    const normalBtns : ActionSheetButton[] = [
-      {   
-        text: 'Camara',
-        icon:'camera-outline',
-        handler:  async () =>{
-         await  this.selectImage('camera','camera', false);
-    
-        }
-       
-       },
-      {   
-        text: 'Galeria',
-        icon:'images-outline',
-        handler:  async () =>{
-           await  this.selectImage('photos','photos', false);
-         
-        }
-       
-       },
-         {   
-          text: 'Cancelar',
-          icon:'close-outline',
-         role:'cancel',
-         
-         }
-      
-        ]
-  
-  
-  
-  
-    const actionSheet = await this.actionSheetCtrl.create({
-      header:'OPCIONES',
-      cssClass: 'left-align-buttons',
-      buttons:normalBtns,
-      mode:'ios'
-    });
-  
-  
-  
-  
-  
-  await actionSheet.present();
-  const   {data } = await actionSheet.onDidDismiss();
-
- 
-  
-    }
- 
- 
-
-    async gestorAdjuntos() {
-      const modal = await this.modalCtrl.create({
-        component: DetalleImagenPage,
-        mode: 'md',
-      })
-  
-      await modal.present();
-      const { data } = await modal.onDidDismiss();
-      if (data != undefined) {
-      
+      } finally {
+        loading.dismiss();
       }
     }
 
-  async selectImage(source:string, location:string, newElement:boolean) {
-    IMAGE_DIR = location;
+    // Obtener los datos base64 de las imágenes
+    async loadFileData(fileNames: any) {
+      for (let f of fileNames) {
+        const filePath = `${IMAGE_DIR}/${f.name}`;
 
-    this.newElement = false;
-    this.newElement = newElement;
-  
-    this.reset();
-    this.loadFiles()
+        try {
+          // Leer el archivo
+          const readFile = await Filesystem.readFile({
+            path: filePath,
+            directory: Directory.Data,
+          });
 
+          // Crear un objeto con el archivo y su data base64
+          const file = {
+            fileName: f.name,
+            path: filePath,
+            data: `data:image/jpeg;base64,${readFile.data}`,
+          };
 
-    let cameraSource  = null;
-    // Camera, Photos or Prompt!;
-          switch(source){
-           case 'camera':
-    cameraSource = CameraSource.Camera 
+          // Hacer algo con la imagen, por ejemplo, agregarla a un arreglo
+          this.imagenes.push(file);
+        } catch (err) {
+          console.error('Error al leer el archivo:', err);
+        }
+      }
+    }
+
+    async selectImage(source: string, location: string, newElement: boolean) {
+      IMAGE_DIR = location;
+      this.newElement = newElement;
+      this.reset();
+      await this.loadFiles();
+
+      let cameraSource = null;
+      // Fuente de la cámara, fotos o prompt
+      switch (source) {
+        case 'camera':
+          cameraSource = CameraSource.Camera;
           break;
-    
-       case 'photos':
-           cameraSource = CameraSource.Photos 
-           break;
-    
-       case 'prompt':
-           cameraSource = CameraSource.Prompt 
-           break;
-    
-           default : 
-           cameraSource = CameraSource.Photos 
-           break;
-           
-          }
+        case 'photos':
+          cameraSource = CameraSource.Photos;
+          break;
+        case 'prompt':
+          cameraSource = CameraSource.Prompt;
+          break;
+        default:
+          cameraSource = CameraSource.Photos;
+          break;
+      }
 
-    const image = await Camera.getPhoto({
-        quality: 90,
-        allowEditing: false,
-        resultType: CameraResultType.Uri,
-        source: cameraSource
-    });
-    console.log(image, 'before')
-    
-    if (image) {
-  
- console.log(image)
-    
-     return   this.saveImage(image)
+      try {
+        // Obtener la imagen desde la cámara o galería
+        const image = await Camera.getPhoto({
+          quality: 90,
+          allowEditing: false,
+          resultType: CameraResultType.Uri,
+          source: cameraSource,
+        });
+
+        console.log(image, 'before');
+
+        if (image) {
+          console.log(image);
+          return this.saveImage(image);
+        }
+      } catch (err) {
+        console.error('Error al obtener la imagen:', err);
+      }
     }
-}
-// Create a new file from a capture image
-async saveImage(photo: Photo) {
-  const base64Data = await this.readAsBase64(photo);
 
-  const fileName = new Date().getHours() + new Date().getMilliseconds() + '.'+ photo.format;
- // alert([fileName,'name'])
-  const savedFile = await Filesystem.writeFile({
-      path: `${IMAGE_DIR}/${fileName}`,
-      data: base64Data,
-      directory: Directory.Data,
-      
-  });
+    // Crear un nuevo archivo a partir de una imagen capturada
+    async saveImage(photo: Photo) {
+      try {
+        const base64Data = await this.readAsBase64(photo);
 
- 
-  // Reload the file list
-  // Improve by only loading for the new image and unshifting array!
- return this.loadFiles();
-  
-    
-}
- // https://ionicframework.com/docs/angular/your-first-app/3-saving-photos
- private async readAsBase64(photo: Photo) {
-  if (this.plt.is('hybrid')) {
-      const file = await Filesystem.readFile({
-          path: photo.path
-      });
+        const fileName = `${new Date().getHours()}${new Date().getMilliseconds()}.${photo.format}`;
 
-      return file.data;
-  }
-  else {
-      // Fetch the photo, read as a blob, then convert to base64 format
-      const response = await fetch(photo.webPath);
-      const blob = await response.blob();
-
-      return await this.convertBlobToBase64(blob) as string;
-  }
-}
-async reset(){
-    this.images = [];
-   
-    let fileEntries = await Filesystem.readdir({
-      directory: Directory.Data,
-      path: `${IMAGE_DIR}`
-  
-    })
-  
-    if(fileEntries.files){
-      fileEntries.files.map(async f => {
-  
-        await Filesystem.deleteFile({
+        const savedFile = await Filesystem.writeFile({
+          path: `${IMAGE_DIR}/${fileName}`,
+          data: base64Data,
           directory: Directory.Data,
-          path: `${IMAGE_DIR }/${f.name}`
-      });
-      })
+        });
+
+        // Agregar el archivo guardado al arreglo de imágenes
+        this.imagenes.push(savedFile);
+        console.log('Imagen guardada:', savedFile);
+
+        // Recargar los archivos
+        await this.loadFiles();
+      } catch (err) {
+        console.error('Error al guardar la imagen:', err);
+      }
+    }
+
+    // Leer una imagen como base64
+    private async readAsBase64(photo: Photo): Promise<string> {
+      if (this.plt.is('hybrid')) {
+        // Si es en entorno híbrido, leer como archivo
+        const file = await Filesystem.readFile({
+          path: photo.path,
+        });
+        return file.data;
+      } else {
+        // Si es en entorno web, leer como blob y convertir a base64
+        const response = await fetch(photo.webPath);
+        const blob = await response.blob();
+        return await this.convertBlobToBase64(blob) as string;
+      }
+    }
+
+    async reset() {
+      this.imagenes = [];
+
+      try {
+        const fileEntries = await Filesystem.readdir({
+          directory: Directory.Data,
+          path: IMAGE_DIR,
+        });
+
+        if (fileEntries.files) {
+          // Eliminar los archivos del directorio
+          for (const f of fileEntries.files) {
+            await Filesystem.deleteFile({
+              directory: Directory.Data,
+              path: `${IMAGE_DIR}/${f.name}`,
+            });
+          }
+        }
+      } catch (err) {
+        console.error('Error al resetear los archivos:', err);
+      }
     }
 
 
 
-}
+
+
+
+
+
 getURL( api: string ){
 
   let test: string = ''
   if ( !environment.prdMode ) {
     test = environment.TestURL;
-    
+
   }
 const URL = environment.preURL  + test +  environment.postURL + api;
 
@@ -289,7 +535,7 @@ private imagePost(data){
       'Access-Control-Allow-Origin': '*',
       'Access-Control-Allow-Methods': 'POST, GET, OPTIONS, PUT',
       'Access-Control-Allow-Headers': 'Authorization, Origin, Content-Type, X-CSRF-Token',
-      
+
     }
   };
 
@@ -331,7 +577,7 @@ this.alertasService.presentaLoading('Guardando cambios..')
     this.alertasService.loadingDissmiss()
    this.modalCtrl.dismiss()
    //this.usuariosService.usuarioActual.usuario = resp.usuario
- 
+
 this.reset();
    // console.log(resp,'resp')
     this.images = [];
@@ -340,7 +586,7 @@ this.reset();
   this.alertasService.loadingDissmiss()
   this.alertasService.message('SD1 Móvil', 'Lo sentimos algo salio mal')
  })
- 
+
 
  // this.uploadData(formData);
 

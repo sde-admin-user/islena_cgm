@@ -23,7 +23,7 @@ public usuariosSevice:UsuariosService
 
   ngOnInit() {
     this.alertasService.presentaLoading('Cargando datos...');
-    this.notificacionesService.syncGetNotificacionesUsuarioToPromise(this.usuariosSevice.usuario.usuario, 'P').then( notificaciones =>{
+    this.notificacionesService.syncGetNotificacionesUsuarioToPromise(this.usuariosSevice.usuario.id, 'P').then( notificaciones =>{
       this.notificaciones = notificaciones;
       this.notificacionesService.notificaciones = notificaciones;
       this.alertasService.loadingDissmiss();

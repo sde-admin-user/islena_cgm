@@ -10,22 +10,22 @@ export class SolicitudesService {
 
   constructor(
     public http: HttpClient
-    
+
       ) { }
-    
-    
+
+
     private getAPI(api:string){
-    
+
       let test : string = '';
-    
+
       if(!environment.prdMode)   test = environment.TestURL;
-    
+
       const URL = environment.preURL+test+environment.postURL+api;
-    
+
       return URL;
-    
+
     }
-    
+
     postSolicitud(solicitud: Solicitudes) {
       let URL = this.getAPI(environment.postSolicitud);
       URL = URL;
@@ -40,7 +40,7 @@ export class SolicitudesService {
       return this.http.post(URL, JSON.stringify(solicitud), options);
     }
 
-    
+
     putsolicitud(solicitud: Solicitudes) {
       let URL = this.getAPI(environment.putSolicitud);
       URL = URL + solicitud.id;
@@ -55,7 +55,7 @@ export class SolicitudesService {
       console.log(JSON.stringify(solicitud));
       return this.http.put(URL, JSON.stringify(solicitud), options);
     }
-  
+
     private getSolicitudesUsuario(usuario:string){
       let URL = this.getAPI(environment.getSolicitudes);
           URL = URL + usuario ;
@@ -63,7 +63,7 @@ export class SolicitudesService {
           return this.http.get<Solicitudes[]>(URL);
     }
 
-    syncGetSolicitudesUsuarioToPromise(usuario:string){
+    syncGetSolicitudesUsuarioToPromise(usuario:any){
      return  this.getSolicitudesUsuario(usuario).toPromise();
     }
     syncPostSolicitudToPromise(solicitud: Solicitudes){

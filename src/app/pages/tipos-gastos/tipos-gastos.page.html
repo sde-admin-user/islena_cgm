@@ -1,14 +1,22 @@
-
 <ion-content class="ion-padding">
-  <ion-list  >
-
-                 <ion-item   detail *ngFor="let tipoGasto of gastos" button="true"   (click)="retornarValor(tipoGasto)">
-                <ion-avatar slot="start">
-                 <img src="{{tipoGasto.imagen}}" alt="">
-                </ion-avatar>
-                   <ion-label>{{tipoGasto.descripcion}}</ion-label>
-             
-                 </ion-item>
-                
-               </ion-list>
+  <ion-list>
+    <ion-item
+      detail
+      *ngFor="let tipoGasto of cuentasGastosService.cuentasGastos "
+      button="true"
+      (click)="retornarValor(tipoGasto)"
+    >
+      <ion-avatar slot="start">
+        <img
+          class="column-avatar"
+          src="{{ companyDomainApi }}/ver/archivo/{{ rutaImagesTiposGastos }}/{{
+                tipoGasto.imagen
+              }}"
+          onerror="this.onerror=null;this.src='assets/noimage.jpg';"
+          alt="{{ tipoGasto.nombrE_GASTO }}"
+        />
+      </ion-avatar>
+      <ion-label>{{tipoGasto.nombrE_GASTO}}</ion-label>
+    </ion-item>
+  </ion-list>
 </ion-content>
