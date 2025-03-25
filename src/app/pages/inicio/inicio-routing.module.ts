@@ -29,6 +29,10 @@ const routes: Routes = [
           ),
       },
       {
+        path: 'mis-tarjetas',
+        loadChildren: () => import('../mis-tarjetas/mis-tarjetas.module').then( m => m.MisTarjetasPageModule)
+      },
+      {
         path: 'liquidaciones',
         loadChildren: () =>
           import('../liquidaciones/liquidaciones.module').then(

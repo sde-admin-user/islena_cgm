@@ -28,7 +28,7 @@ const routes: Routes = [
       import('./pages/inicio-sesion/inicio-sesion.module').then(
         (m) => m.InicioSesionPageModule
       ),
-    canLoad: [IntroGuard],
+    canActivate: [IntroGuard],
   },
   {
     path: 'intro',
@@ -166,6 +166,15 @@ const routes: Routes = [
     path: 'lista-periodos',
     loadChildren: () => import('./pages/lista-periodos/lista-periodos.module').then( m => m.ListaPeriodosPageModule)
   },
+  {
+    path: 'comentarios',
+    loadChildren: () => import('./pages/comentarios/comentarios.module').then( m => m.ComentariosPageModule)
+  },
+  {
+    path: 'tarjeta',
+    loadChildren: () => import('./pages/tarjeta/tarjeta.module').then( m => m.TarjetaPageModule)
+  },
+ 
 ];
 
 @NgModule({

@@ -34,7 +34,7 @@ public modalctrl:ModalController
     return this.http.get<TiposGastos[]>( URL );
   }
 
-  async tiposGastosModal(compania:string) {
+  async tiposGastosModal(compania:number) {
 
     let modal = await this.modalctrl.create({
       component: TiposGastosPage,

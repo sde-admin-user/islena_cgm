@@ -13,24 +13,23 @@
   </ion-item>
 
   <form #fRegistroGasto="ngForm">
-    <ion-item
-
-    >
+    <ion-item lines="full">
       <ion-label>Tipo Factura</ion-label>
       <ion-select
+        readonly="readonly"
+        class="custom-disabled-select"
         name="tipoFactura"
         [(ngModel)]="nuevoGasto.iD_TIPO_FACTURA"
         placeholder="Seleccionar"
       >
-      <ion-select-option value="G">Régimen General</ion-select-option>
-      <ion-select-option value="S">Régimen Simplificado</ion-select-option>
+        <ion-select-option value="G">Régimen General</ion-select-option>
+        <ion-select-option value="S">Régimen Simplificado</ion-select-option>
       </ion-select>
     </ion-item>
     <ion-item lines="full">
       <ion-label>Fecha</ion-label>
       <ion-input
-        [readonly]="readonly"
-        (click)="calendarioPopOver()"
+        readonly="readonly"
         name="fecha"
         type="text"
         ngModel="{{nuevoGasto.fecha |  date }}"
@@ -39,8 +38,7 @@
     <ion-item lines="full">
       <ion-label>Tipo Gasto </ion-label>
       <ion-input
-        [readonly]="readonly"
-
+        readonly="readonly"
         name="tipoGasto"
         type="text"
         ngModel="{{tiposGastosService.tipo ? tiposGastosService.tipo.nombrE_GASTO : ''}}"
@@ -53,9 +51,9 @@
     >
       <ion-label>Límite Gasto</ion-label>
       <ion-select
+        readonly="readonly"
         (ionChange)="limiteMultiple($event)"
         name="limiteUsuario"
-
         placeholder="Seleccionar"
       >
         <ion-select-option [value]="item" *ngFor="let item of limitesMultiples"
@@ -66,9 +64,9 @@
     <ion-item lines="full" *ngIf="limitesPorUsuario.length > 0 ">
       <ion-label>Límite Gasto</ion-label>
       <ion-select
+        readonly="readonly"
         (ionChange)="limitesUsuario($event)"
         name="limiteUsuario"
-
         placeholder="Seleccionar"
       >
         <ion-select-option [value]="item" *ngFor="let item of limitesPorUsuario"
@@ -109,7 +107,7 @@
     <ion-item lines="full" *ngIf="mostrarCentros">
       <ion-label>Centros de Costo </ion-label>
       <ion-input
-        [readonly]="readonly"
+        readonly="readonly"
         (click)="centrosDeCosto()"
         name="centroCosto"
         type="text"
@@ -168,57 +166,34 @@
     </ion-item>
   </form>
 
-  <ion-item lines="full">
-    <h3>Lista de Adjuntos</h3>
-  </ion-item>
-  <ion-item-sliding
-  *ngFor="let adjunto of adjuntos; let i = index"
->
-  <ion-item>
-    <ion-label class="ion-text-wrap">{{adjunto.nombrE_ADJUNTO}}</ion-label>
-  </ion-item>
+  <ion-list>
+    <ion-item lines="full">
+      <h3>Lista de Adjuntos</h3>
+    </ion-item>
 
-  <ion-item-options (click)="eliminarAdjunto(i)">
-    <ion-item-option color="danger">Eliminar</ion-item-option>
-  </ion-item-options>
-</ion-item-sliding>
+    <ion-item-sliding *ngFor="let adjunto of adjuntos; let i = index">
+      <ion-item lines="full">
+        <ion-label class="ion-text-wrap">{{adjunto.nombrE_ADJUNTO}}</ion-label>
+      </ion-item>
 
-  <ion-item
-    *ngIf="gestorArchivosService.files.length === 0 && adjuntos.length === 0;"
-  >
-    <ion-icon
-      color="danger"
-      size="icon-only"
-      slot="start"
-      name="information-circle-outline"
-    ></ion-icon>
-    <ion-label>No hay datos que mostrar!</ion-label>
-  </ion-item>
-  <ion-item lines="full" *ngIf="comentarios.length > 0"  >
-    <h3>Comentarios</h3>
-  </ion-item>
-  <br>
-  <ion-item  lines="true"  *ngFor="let comentario of comentarios" >
-    <ion-avatar style="height: 35px;width: 35px;" slot="start">
-      <img src="assets/user.png" />
-    </ion-avatar>
+      <ion-item-options (click)="eliminarAdjunto(i)">
+        <ion-item-option color="danger">Eliminar</ion-item-option>
+      </ion-item-options>
+    </ion-item-sliding>
 
-    <ion-label>
-
-      <strong>{{ comentario.iD_USUARIO | usuarios : 'id' }}</strong>
-      <!-- <ion-text>Never Gonna Give You Up</ion-text><br /> -->
-      <ion-note color="medium" class="ion-text-wrap">
-        {{ comentario.comentario }}
-      </ion-note>
-    </ion-label>
-    <div class="metadata-end-wrapper" slot="end">
-      <ion-note color="medium">{{ comentario.fecha | date }}   </ion-note>
-      <ion-icon color="medium" name="chevron-forward"></ion-icon>
-    </div>
-  </ion-item>
+    <ion-item *ngIf="adjuntos.length === 0;">
+      <ion-icon
+        color="danger"
+        size="icon-only"
+        slot="start"
+        name="information-circle-outline"
+      ></ion-icon>
+      <ion-label>No hay datos que mostrar!</ion-label>
+    </ion-item>
+  </ion-list>
 </ion-content>
 
-<ion-footer class="ion-no-border">
+<ion-footer class="ion-no-border" *ngIf="tabActual === 'G'">
   <ion-toolbar>
     <ion-button
       (click)="actualziarGasto()"
@@ -230,10 +205,34 @@
     </ion-button>
   </ion-toolbar>
 </ion-footer>
+
 <ion-fab
-  style="position: absolute; top: 1.5rem; right: 30px"
+  *ngIf="tabActual === 'G'"
+  style="position: absolute; bottom: 5.5rem; right: 20px"
   horizontal="end"
   class="fab-btn"
+>
+  <div style="position: relative">
+    <ion-fab-button color="danger" (click)="mostrarComentarios()">
+      <ion-icon size="large" name="chatbubbles-outline"></ion-icon>
+    </ion-fab-button>
+    <ion-badge
+      size="large"
+      style="position: absolute; top: -10px; right: -0; font-size: 16px"
+      color="warning"
+      mode="ios"
+      >{{comentarios.length}}</ion-badge
+    >
+  </div>
+</ion-fab>
+
+<ion-fab
+  style="position: absolute; top: 1.5rem; right: 20px"
+  horizontal="end"
+  class="fab-btn"
+  *ngIf="nuevoGasto.iD_TIPO_FACTURA === 'G' && adjuntos.length < 3
+  ||  nuevoGasto.iD_TIPO_FACTURA === 'S' && adjuntos.length < 1
+  "
 >
   <div style="position: relative">
     <ion-fab-button color="danger" (click)="adjuntarImagen()">
@@ -241,18 +240,10 @@
     </ion-fab-button>
     <ion-badge
       size="large"
-      style="position: absolute; top: -10px; right: -24px; font-size: 16px"
+      style="position: absolute; top: -10px; right: -0; font-size: 16px"
       color="warning"
       mode="ios"
-      >{{gestorArchivosService.files.length}}</ion-badge
+      >{{adjuntos.length}}</ion-badge
     >
   </div>
 </ion-fab>
-<ion-fab-button
-  style="position: absolute; top: 1.5rem; right: 100px; z-index: 1000"
-  color="danger"
-  size="small"
-  (click)="deleteGastoConAnticipo()"
->
-  <ion-icon name="trash"></ion-icon>
-</ion-fab-button>

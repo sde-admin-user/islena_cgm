@@ -19,6 +19,7 @@ import { AdjuntosProcesosService } from 'src/app/services/adjuntos-procesos.serv
 import { CentrosDeCostosPage } from '../centros-de-costos/centros-de-costos.page';
 import { environment } from 'src/environments/environment';
 import { ComentariosProcesosService } from 'src/app/services/comentarios-procesos.service';
+import { ComentariosPage } from '../comentarios/comentarios.page';
 
 @Component({
   selector: 'app-editar-gasto',
@@ -46,8 +47,8 @@ export class EditarGastoPage implements OnInit {
   centrosDeCostos: any[] = [];
   mostrarCentros = true;
   proveedor: any = null;
-  comentarios: any[]= [];
-
+  comentarios: any[] = [];
+  tabActual = 'G'; // G / C
   constructor(
     public modalCtrl: ModalController,
     public gastosConAnticipoService: GastosConAnticipoService,
@@ -68,9 +69,8 @@ export class EditarGastoPage implements OnInit {
     public comentatiosProcesosService: ComentariosProcesosService
   ) {}
 
-
   async cargarComentarios() {
-    let comentarios =
+    const comentarios =
       await this.comentatiosProcesosService.syncGetComentariosProcesoByIdToPromise(
         this.nuevoGasto.id,
         'GAL'
@@ -83,7 +83,7 @@ export class EditarGastoPage implements OnInit {
     // this.nuevoGasto.tiempo = this.nuevoGasto.tiempo
     //   ? this.nuevoGasto.tiempo.trim()
     //   : '';
-    console.log(this.nuevoGasto)
+    console.log(this.nuevoGasto);
 
     const gastos = this.cuentasGastosService.cuentasGastos;
     const i = gastos.findIndex(
@@ -182,21 +182,19 @@ export class EditarGastoPage implements OnInit {
     this.alertasService.message(environment.appName, 'Gasto Actualizado!.');
   }
   adjuntarImagen() {
-    this.gestorArchivosService.seleccionarArchivo().then(async (numeroConsecutivo) => {
-      this.changeDetector.detectChanges();
-      await this.gestorArchivosService.enviarArchivos(
-        this.nuevoGasto.id,
-        'GAL'
-      );
-      this.cargarAdjuntos();
-    });
+    this.gestorArchivosService
+      .seleccionarArchivo()
+      .then(async (numeroConsecutivo) => {
+        this.changeDetector.detectChanges();
+        await this.gestorArchivosService.enviarArchivos(
+          this.nuevoGasto.id,
+          'GAL'
+        );
+        this.cargarAdjuntos();
+      });
   }
 
-
-
   adjuntarImagen22() {
-
-
     this.gestorArchivosService.seleccionarArchivo().then(async (resp) => {
       this.changeDetector.detectChanges();
       await this.gestorArchivosService.enviarArchivos(
@@ -300,8 +298,12 @@ export class EditarGastoPage implements OnInit {
       return;
     }
 
-    this.nuevoGasto.porcentajeiva = 0;
-    this.nuevoGasto.montoiva = 0;
+    if (!this.nuevoGasto.porcentajeiva) {
+      this.nuevoGasto.porcentajeiva = 0;
+    }
+    if (!this.nuevoGasto.montoiva) {
+      this.nuevoGasto.montoiva = 0;
+    }
 
     // Solo aplicamos el límite si limiteGeneral > 0
     if (this.limiteGeneral > 0) {
@@ -347,14 +349,15 @@ export class EditarGastoPage implements OnInit {
       await this.usuariosCentroCostosService.syncGetCentrosDeCostoToPromise(
         'S',
         this.anticiposService.anticipo.iD_SUCURSAL
-      );   let centrosCostosProveedores = [];
-      if(this.nuevoGasto.iD_PROVEEDOR){
-        centrosCostosProveedores  =
+      );
+    let centrosCostosProveedores = [];
+    if (this.nuevoGasto.iD_PROVEEDOR) {
+      centrosCostosProveedores =
         await this.usuariosCentroCostosService.syncGetCentrosDeCostoToPromise(
           'P',
           this.nuevoGasto.iD_PROVEEDOR
         );
-      }
+    }
 
     this.centrosDeCostos = this.centrosDeCostos.concat(
       centrosCostosSucursales,
@@ -382,10 +385,30 @@ export class EditarGastoPage implements OnInit {
     }
   }
 
-  async eliminarAdjunto(index){
-   await  this.adjuntosProcesosService.syncDeleteAdjuntoProcesoToPromise(
+  async eliminarAdjunto(index) {
+    await this.adjuntosProcesosService.syncDeleteAdjuntoProcesoToPromise(
       this.adjuntos[index].id
     );
     this.cargarAdjuntos();
   }
+
+  openTab(tab){
+    this.tabActual =  tab;
+  }
+
+
+      async mostrarComentarios() {
+
+        const modal = await this.modalCtrl.create({
+          component: ComentariosPage,
+          componentProps: {
+           id:       this.nuevoGasto.id,
+           proceso: 'GAL'
+          },
+          mode: 'ios',
+        });
+        await modal.present();
+        const { data } = await modal.onDidDismiss();
+        this.cargarComentarios();
+      }
 }

@@ -1,0 +1,31 @@
+<ion-header mode="ios" class="ion-no-border">
+  <app-encabezado titulo="SD1 Móvil"></app-encabezado>
+  <ion-toolbar mode="md">
+    <ion-title>Mis Tarjetas</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="custom-content">
+  <div class="empty-state" *ngIf="tarjetas.length === 0">
+    <ion-icon name="card-outline"></ion-icon>
+    <p>No hay tarjetas para mostrar</p>
+  </div>
+
+  <div class="card-list">
+    <div
+      class="card-item"
+      *ngFor="let tarjeta of tarjetas"
+      (click)="perfilTarjeta(tarjeta)"
+    >
+      <div class="card-content">
+        <div class="card-header">
+          <span class="card-name">{{ tarjeta.nombrE_TARJETA }}</span>
+          <ion-icon name="chevron-forward-outline" class="card-icon"></ion-icon>
+        </div>
+        <div class="card-number">
+          **** **** **** {{ tarjeta.numerO_TARJETA.slice(-4) }}
+        </div>
+      </div>
+    </div>
+  </div>
+</ion-content>

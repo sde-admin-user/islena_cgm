@@ -1,41 +1,53 @@
 <ion-header mode="ios" class="ion-no-border">
   <app-encabezado titulo="SD1 Móvil"></app-encabezado>
   <ion-toolbar mode="md">
-    <ion-title> Solicitudes Anticipos</ion-title>
+    <ion-title>Solicitudes Anticipos</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content>
-  <ion-item *ngIf="solicitudes.length === 0;">
-    <ion-icon
-      color="danger"
-      size="icon-only"
-      slot="start"
-      name="information-circle-outline"
-    ></ion-icon>
-    <ion-label>No hay datos que mostrar!</ion-label>
-  </ion-item>
-  <ion-item
-    (click)="gestionarSolicitud(solicitud)"
-    *ngFor="let solicitud of solicitudes"
-  >
-    <ion-label
-      >{{ solicitud.descripcion }}
+<ion-content class="custom-content">
+  <div class="empty-state" *ngIf="solicitudes.length === 0">
+    <ion-icon name="document-outline"></ion-icon>
+    <p>No hay solicitudes para mostrar</p>
+  </div>
 
-      <p>
-        {{solicitud.iD_SUCURSAL | sucursales}} | {{solicitud.montO_SOLICITADO |
-        colones }} |
-        <ion-badge color="warning" mode="ios">
-          {{solicitud.estado === 'P' ? 'Pendiente' : solicitud.estado === 'R' ?
-          'Rechazada' : solicitud.estado === 'A' ? 'Aprobado' : 'Cancelado' }}
-        </ion-badge>
-      </p>
-    </ion-label>
-  </ion-item>
+  <div class="solicitud-list">
+    <div
+      class="solicitud-item"
+      *ngFor="let solicitud of solicitudes"
+      (click)="gestionarSolicitud(solicitud)"
+    >
+      <div class="solicitud-content">
+        <div class="solicitud-header">
+          <span class="solicitud-description">{{ solicitud.descripcion }}</span>
+          <span
+            class="solicitud-badge"
+            [ngClass]="{
+              'pendiente': solicitud.estado === 'P',
+              'rechazada': solicitud.estado === 'R',
+              'aprobada': solicitud.estado === 'A',
+              'cancelada': solicitud.estado === 'C'
+            }"
+          >
+            {{
+              solicitud.estado === 'P' ? 'Pendiente' :
+              solicitud.estado === 'R' ? 'Rechazada' :
+              solicitud.estado === 'A' ? 'Aprobada' :
+              'Cancelada'
+            }}
+          </span>
+        </div>
+        <div class="solicitud-details">
+          {{ solicitud.iD_SUCURSAL | sucursales }} |
+          {{ solicitud.montO_SOLICITADO | colones }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="fab-container">
+    <button class="fab-button" (click)="gestionarSolicitud(null)">
+      <ion-icon name="add"></ion-icon>
+    </button>
+  </div>
 </ion-content>
-
-<ion-fab vertical="bottom" horizontal="end" slot="fixed">
-  <ion-fab-button (click)="gestionarSolicitud(null)" color="danger">
-    <ion-icon size="large" name="add"></ion-icon>
-  </ion-fab-button>
-</ion-fab>

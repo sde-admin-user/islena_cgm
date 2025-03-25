@@ -172,8 +172,9 @@ export class LiquidacionesPage {
     this.gastosSinAnticiposService.usuarioPeriodo = null;
     localStorage.removeItem('usuarioPeriodo');
   }
-  async editarGasto(nuevoGasto: GastoConAnticipo) {
-    if (nuevoGasto.estado == 'A') {
+  async editarGasto(nuevoGasto: any) {
+
+    if (nuevoGasto.estado === 'A') {
       return this.alertasService.message(
         'SD1 Móvil',
         'Lo sentimos, no se pueden modificar gastos aprobados!..'
@@ -186,7 +187,7 @@ export class LiquidacionesPage {
       mode: 'ios',
       cssClass: 'ui-modal',
       componentProps: {
-        nuevoGasto,
+        nuevoGasto:{...nuevoGasto},
       },
     });
     modal.present();
@@ -227,6 +228,7 @@ export class LiquidacionesPage {
             this.controlGastosService.fechaInicioMes,
             this.controlGastosService.fechaFinMes
           );
+          console.log('gastos',gastos);
         this.gastos = gastos;
         if (gastos.length == 0) {
           this.controlGastosService.accionGasto = false;
@@ -257,6 +259,7 @@ export class LiquidacionesPage {
           'I'
         )
         .then((gastos) => {
+          console.log('gastos',gastos)
           this.gastos = gastos;
           if (gastos.length == 0) {
             this.alertasService.loadingDissmiss();
@@ -293,6 +296,7 @@ export class LiquidacionesPage {
           this.controlGastosService.fechaFinMes
         )
         .then((gastos) => {
+          console.log('gastos',gastos);
           this.gastos = gastos;
           if (gastos.length == 0) {
             this.alertasService.loadingDissmiss();
@@ -455,51 +459,4 @@ export class LiquidacionesPage {
     }
   }
 
-  async liquidarGastosSinAnticipo22() {
-    this.alertasService.presentaLoading('Liquidando gastos sin anticipo!...');
-    await this.gastosSinAnticipoService
-      .syncGetGastosSinAnticipoToPromise(
-        this.usuariosService.usuario.id,
-        'I',
-        this.controlGastosService.fechaInicioMes,
-        this.controlGastosService.fechaFinMes
-      )
-      .then((gastos) => {
-        if (gastos.length == 0){
-          this.limpiarDatos()
-          this.alertasService.message(
-            environment.appName,
-            'No hay gastos pendientes que liquidar!'
-          ),
-          this.alertasService.loadingDissmiss(),
-          this.modalCtrl.dismiss(true);
-          return;
-        }
-
-        gastos.forEach(
-          async (element, index) => {
-            element.estado = 'P';
-            await this.gastosSinAnticipoService.syncPutGastoSinAnticipoToPromise(
-              element
-            );
-            if (index == gastos.length - 1) {
-              this.limpiarDatos();
-              this.modalCtrl.dismiss(true);
-              this.alertasService.loadingDissmiss();
-              this.alertasService.message(
-                'SD1 Móvil',
-                'Liquidación enviada!..'
-              );
-            }
-          },
-          (error) => {
-            this.alertasService.message(
-              'SD1 Móvil',
-              'Lo sentimos algo salio mal'
-            );
-            this.alertasService.loadingDissmiss();
-          }
-        );
-      });
-  }
 }

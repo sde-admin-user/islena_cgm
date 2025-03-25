@@ -29,6 +29,7 @@ import { environment } from 'src/environments/environment';
 import { CentrosDeCostosPage } from '../centros-de-costos/centros-de-costos.page';
 import { TarjetasService } from 'src/app/services/tarjetas.service';
 import { TiposDeGastosTarjetasService } from 'src/app/services/tipos-de-gastos-tarjetas.service';
+import { HorarioTarjetasService } from 'src/app/services/horario-tarjetas.service';
 
 @Component({
   selector: 'app-nuevo-gasto-sin-anticipo',
@@ -43,7 +44,7 @@ export class NuevoGastoSinAnticipoPage {
   readonly = true;
   nuevoGasto: GastoSinAnticipo = {
     id: null,
-    iD_PERIODO_LIQUIDACION:this.gastosSinAnticipoService.periodo.id,
+    iD_PERIODO_LIQUIDACION: this.gastosSinAnticipoService.periodo.id,
     iD_USUARIO: this.usuariosService.usuario.id,
     iD_CUENTA_GASTO: null,
     iD_CENTRO_COSTO: null,
@@ -54,7 +55,7 @@ export class NuevoGastoSinAnticipoPage {
     fechA_FINAL: this.controlGastosService.fechaFinS,
     identificador: null,
     centrO_COSTOS: this.usuariosCentroCostosService.centroCosto.centrO_COSTO,
-   cuentA_CONTABLE:null,
+    cuentA_CONTABLE: null,
     moneda: this.gastosSinAnticipoService.periodo.moneda,
     referencia: null,
     proveedor: '',
@@ -66,11 +67,11 @@ export class NuevoGastoSinAnticipoPage {
     montoiva: null,
     estado: 'I',
     observaciones: 'observaciones',
-    iD_METODO_DE_PAGO:null,
-    metodO_DE_PAGO:'E',
-    iD_TIPO_LIMITE:'E',
+    iD_METODO_DE_PAGO: null,
+    metodO_DE_PAGO: 'E',
+    iD_TIPO_LIMITE: 'E',
     iD_TIPO_FACTURA: 'G',
-    iD_CATEGORIA_LIMITE: 'G'
+    iD_CATEGORIA_LIMITE: 'G',
   };
   sucursales = [];
 
@@ -88,9 +89,10 @@ export class NuevoGastoSinAnticipoPage {
   centrosDeCostos: any[] = [];
   mostrarCentros = false;
   proveedor: any = null;
-  tarjetas:any[] = [];
-  proveedoresDB:any[]=[];
-  listaDeLimites: any[]=[];
+  tarjetas: any[] = [];
+  proveedoresDB: any[] = [];
+  listaDeLimites: any[] = [];
+  tarjeta = null;
   constructor(
     public usuariosService: UsuariosService,
     public modalCtrl: ModalController,
@@ -110,17 +112,17 @@ export class NuevoGastoSinAnticipoPage {
     public limitesService: LimiteCuentasGastosService,
     public gestorArchivosService: GestorImagenesService,
     public tarjetasService: TarjetasService,
-    public tiposGastosTarjetasService: TiposDeGastosTarjetasService
+    public tiposGastosTarjetasService: TiposDeGastosTarjetasService,
+    public horariosTarjetasService: HorarioTarjetasService
   ) {}
   ionViewWillEnter() {
     this.gestorArchivosService.files = [];
-    const idSucursal = this.gastosSinAnticipoService.periodo.iD_SUCURSAL;
     this.cargarSucursales();
   }
   async tiposGastosModal() {
-    const compania = this.usuariosCentroCostosService.centroCosto.coD_COMPANIA;
-
-    await this.tiposGastosService.tiposGastosModal(compania);
+    const sucursal = this.usuariosService.usuario.iD_SUCURSAL;
+    await this.tiposGastosService.tiposGastosModal(sucursal);
+    this.cargarTarjetas();
 
     if (this.tiposGastosService.tipo) {
       this.limiteGeneral = 0;
@@ -130,12 +132,12 @@ export class NuevoGastoSinAnticipoPage {
         await this.proveedoresService.syncGetProveedoresByIdGastoToPromise(
           this.tiposGastosService.tipo.gasto
         );
-       for( let  i = 0; i <  proveedores.length; i++){
-        let find =  this.proveedoresDB.find( p =>  proveedores[i].iD_PROVEEDOR ===  p.id );
-        if(find){
-          this.proveedores.push(find)
+        for (const proveedor of proveedores) {
+          const find = this.proveedoresDB.find((p) => proveedor.iD_PROVEEDOR === p.id);
+          if (find) {
+            this.proveedores.push(find);
+          }
         }
-       }
       if (this.proveedores.length === 0) {
         this.cargarListaDeLimites();
         this.mostrarCentros = true;
@@ -146,6 +148,52 @@ export class NuevoGastoSinAnticipoPage {
       this.cargarCentrosDeCosto();
     }
   }
+  async cargarTarjetas() {
+    this.tarjetas = [];
+    const tarjetas = await this.tarjetasService.syncGetTarjetasByIdUsuarioToPromise(
+        this.usuariosService.usuario.id
+    );
+
+    const now = new Date();
+    const currentDay = now.getDay(); // 0 (Sunday) to 6 (Saturday)
+    console.log('currentDay:', currentDay);
+    const currentHour = now.getHours(); // 0 - 23
+
+    for (const tarjeta of tarjetas) {
+        const tiposDeGastos = await this.tiposGastosTarjetasService.syncGetTiposDeGastosTarjetaToPromise(
+            tarjeta.id
+        );
+
+        const find = tiposDeGastos.find(
+            (t) => t.iD_TIPO_GASTO === this.tiposGastosService.tipo.gasto
+        );
+
+        if (find && tarjeta.estado) {
+            const horarios = await this.horariosTarjetasService.syncGetHorarioTarjetaToPromise(tarjeta.id);
+            console.log('Checking tarjeta:', tarjeta.id, 'Horarios:', horarios);
+
+            // 🔥 Filter ONLY for today's horarios
+            const horariosDeHoy = horarios.filter(horario => horario.dia === currentDay);
+
+            // 🔥 Ensure at least one horario for today is valid
+            const horarioValido = horariosDeHoy.some(horario =>
+                horario.estado === true &&
+                horario.horA_INICIO <= currentHour &&
+                currentHour <= horario.horA_FIN
+            );
+
+            if (horarioValido) {
+                this.tarjetas.push(tarjeta);
+                console.log(`✅ Tarjeta ${tarjeta.id} pushed`);
+            } else {
+                console.log(`❌ Tarjeta ${tarjeta.id} NOT pushed`);
+            }
+        }
+    }
+}
+
+
+
 
   async cargarCentrosDeCosto() {
     this.centrosDeCostos = [];
@@ -208,7 +256,7 @@ export class NuevoGastoSinAnticipoPage {
         'Lo sentimos el monto debe ser mayor a 0'
       );
     }
-console.log('nuevoGasto',this.nuevoGasto);
+    console.log('nuevoGasto', this.nuevoGasto);
 
     this.alertasService.presentaLoading('Guardando cambios...');
     this.nuevoGasto.iD_CUENTA_GASTO = this.tiposGastosService.tipo.gasto;
@@ -229,6 +277,8 @@ console.log('nuevoGasto',this.nuevoGasto);
             environment.appName,
             'Gasto Registrado'
           );
+          this.tarjeta.saldo  = this.tarjeta.saldo - this.nuevoGasto.monto;
+          await this.tarjetasService.syncPutTarjetaToPromise(this.tarjeta);
           this.modalCtrl.dismiss({ check: true });
         },
         (error) => {
@@ -300,6 +350,16 @@ console.log('nuevoGasto',this.nuevoGasto);
 
     this.nuevoGasto.porcentajeiva = 0;
     this.nuevoGasto.montoiva = 0;
+    if (this.tarjeta && this.tarjeta.saldo < this.nuevoGasto.monto) {
+      this.alertasService.message(environment.appName, 'El monto excede el saldo de la tarjeta');
+
+      setTimeout(() => {
+        this.nuevoGasto.monto = 0;  // Reset monto instead of montoiva
+        this.nuevoGasto.montoiva = 0;
+      }, 100);
+
+      return;
+    }
 
     // Solo aplicamos el límite si limiteGeneral > 0
     if (this.limiteGeneral > 0) {
@@ -386,20 +446,24 @@ console.log('nuevoGasto',this.nuevoGasto);
   async cargarListaDeLimites() {
     this.listaDeLimites = [];
 
-    const limites = await this.limitesService.syncGetLimiteCuentasGastosByIdGastoToPromise(
-      this.tiposGastosService.tipo.gasto
-    );
+    const limites =
+      await this.limitesService.syncGetLimiteCuentasGastosByIdGastoToPromise(
+        this.tiposGastosService.tipo.gasto
+      );
 
     if (!limites || limites.length === 0) return;
 
     const { iD_DEPARTAMENTO, id } = this.usuariosService.usuario;
     const { iD_PROVEEDOR } = this.nuevoGasto;
 
-    this.listaDeLimites = limites.filter(limite =>
-      (limite.iD_TIPO_GASTO && !limite.iD_DEPARTAMENTO && !limite.iD_PROVEEDOR) ||
-      (limite.iD_DEPARTAMENTO === iD_DEPARTAMENTO) ||
-      (limite.iD_PROVEEDOR === iD_PROVEEDOR) ||
-      (limite.iD_USUARIO === id)
+    this.listaDeLimites = limites.filter(
+      (limite) =>
+        (limite.iD_TIPO_GASTO &&
+          !limite.iD_DEPARTAMENTO &&
+          !limite.iD_PROVEEDOR) ||
+        limite.iD_DEPARTAMENTO === iD_DEPARTAMENTO ||
+        limite.iD_PROVEEDOR === iD_PROVEEDOR ||
+        limite.iD_USUARIO === id
     );
   }
 
@@ -422,18 +486,26 @@ console.log('nuevoGasto',this.nuevoGasto);
   }
 
   adjuntarImagen() {
-    this.gestorArchivosService.seleccionarArchivo().then((numeroConsecutivo) => {
-      this.changeDetector.detectChanges();
-      if (numeroConsecutivo) {
-        this.nuevoGasto.referencia = numeroConsecutivo;
-      }
-    });
+    this.gestorArchivosService
+      .seleccionarArchivo()
+      .then((numeroConsecutivo) => {
+        this.changeDetector.detectChanges();
+        if (numeroConsecutivo) {
+          this.nuevoGasto.referencia = numeroConsecutivo;
+        }
+      });
   }
 
-
-  eliminarAdjunto(index){
-    this.gestorArchivosService.files.splice( index, 1);
+  eliminarAdjunto(index) {
+    this.gestorArchivosService.files.splice(index, 1);
   }
-
-
+  formaPagoSeleccionada($event){
+    this.nuevoGasto.monto = 0;
+    this.nuevoGasto.iD_METODO_DE_PAGO = null;
+  }
+  tarjetaSeleccionada($event){
+    const tarjeta   =  this.tarjetas.find(t => t.id === $event.detail.value);
+    this.tarjeta = tarjeta;
+    console.log('tarjeta', tarjeta);
+  }
 }

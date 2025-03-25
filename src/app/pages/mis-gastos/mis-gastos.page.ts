@@ -59,18 +59,7 @@ export class MisGastosPage {
   ) {}
 
   async ionViewWillEnter() {
-    this.mostrarButtonAgregar =  false;
-    await this.controlGastosService.limpiarDatosIniciales();
-    if(this.gastosSinAnticipoService.periodo){
-      this.tab = 'GSA';
-
-      if(!this.gastosSinAnticipoService.periodo){
-        this.mostrarButtonAgregar = false;
-      }else {
-        this.mostrarButtonAgregar = true;
-      }
-      this.gastosSinAnticipo();
-    }
+    this.limpiar();
   }
 
   selectTab(tab) {
@@ -93,7 +82,7 @@ export class MisGastosPage {
   async gastosSinAnticipo() {
     await this.controlGastosService.limpiarDatos();
     this.controlGastosService.gastoSinAnticipo = true;
-    console.log('petriodo', this.gastosSinAnticipoService.periodo)
+    console.log('petriodo', this.gastosSinAnticipoService.periodo);
     await this.syncTiposGastos();
   }
 
@@ -216,19 +205,24 @@ export class MisGastosPage {
           text: 'Confirmar',
           role: 'confirm',
           handler: async () => {
-            this.mostrarButtonAgregar =  false;
-            this.gastosSinAnticipoService.periodo = null;
-            localStorage.removeItem('periodo');
-            this.gastosSinAnticipoService.usuarioPeriodo = null;
-            localStorage.removeItem('usuarioPeriodo');
-            await this.controlGastosService.limpiarDatosIniciales();
-            this.changeDetector.detectChanges();
+this.limpiar();
           },
         },
       ],
     });
 
     await alert.present();
+  }
+
+  async limpiar(){
+    this.tab = 'GA';  // GA - GSA
+    this.mostrarButtonAgregar =  false;
+    this.gastosSinAnticipoService.periodo = null;
+    localStorage.removeItem('periodo');
+    this.gastosSinAnticipoService.usuarioPeriodo = null;
+    localStorage.removeItem('usuarioPeriodo');
+    await this.controlGastosService.limpiarDatosIniciales();
+    this.changeDetector.detectChanges();
   }
   menu() {
     if (this.tab === 'GA') {

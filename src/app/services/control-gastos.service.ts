@@ -352,6 +352,7 @@ export class ControlGastosService {
           this.fechaFinMes
         );
 
+        this.gastosSinAnticipoService.gastos = gastosSinAnticipo;
       if (gastosSinAnticipo.length === 0) {
         actualizarGraficos = true; // Activar bandera
       } else {

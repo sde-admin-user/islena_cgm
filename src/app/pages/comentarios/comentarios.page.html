@@ -1,0 +1,83 @@
+<ion-header mode="ios" class="ion-no-border">
+  <ion-toolbar mode="md">
+    <ion-button slot="start" (click)="regresar()" fill="clear">
+      <ion-icon size="large" name="close-outline"></ion-icon>
+    </ion-button>
+    <ion-title>Historial de Comentarios</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <!-- Introducción a los comentarios -->
+  <ion-item lines="none">
+    <ion-label>
+      <h2><strong>Comentarios sobre el Gasto</strong></h2>
+      <p color="medium" class="ion-text-wrap">
+        Aquí puedes ver los comentarios relacionados con este gasto. Revisa el
+        historial y deja tus observaciones para un mejor seguimiento.
+      </p>
+    </ion-label>
+  </ion-item>
+
+  <ng-template [ngIf]="!agregarComentario">
+ <ion-list>
+  <ion-item *ngIf="comentarios.length === 0;">
+    <ion-icon color="danger" size="icon-only" slot="start" name="information-circle-outline"></ion-icon>
+    <ion-label>No hay datos que mostrar!</ion-label>
+   </ion-item>
+  <ion-item-sliding *ngFor="let comentario of comentarios">
+    <ion-item lines="true">
+      <ion-avatar style="height: 35px; width: 35px" slot="start">
+        <img src="assets/user.png" />
+      </ion-avatar>
+
+      <ion-label>
+        <strong>{{ comentario.iD_USUARIO | usuarios : 'id' }}</strong>
+        <br />
+        <ion-note color="medium" class="ion-text-wrap comment">
+          {{ comentario.comentario }}
+        </ion-note>
+      </ion-label>
+
+      <div class="metadata-end-wrapper" slot="end">
+        <ion-note color="medium">{{ comentario.fecha | date }}</ion-note>
+      </div>
+    </ion-item>
+
+    <ion-item-options
+      *ngIf="comentario.iD_USUARIO === usuariosService.usuario.id"
+    >
+      <ion-item-option (click)="eliminarComentario(comentario)" color="danger"
+        >Eliminar</ion-item-option
+      >
+    </ion-item-options>
+  </ion-item-sliding>
+ </ion-list>
+  </ng-template>
+
+  <ion-grid>
+    <ion-row *ngIf="agregarComentario">
+      <ion-col size="12">
+        <label for="comentario" class="label">Agregar Comentario</label>
+        <textarea
+          class="textarea"
+          name=""
+          id=""
+          placeholder="Comentario"
+          [(ngModel)]="comentario.comentario"
+        ></textarea>
+      </ion-col>
+      <ion-col size="12" class="ion-text-right">
+        <ion-button (click)="postComentario()" mode="ios" expand="full"
+          >Agregar Comentario</ion-button
+        >
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+</ion-content>
+<ion-fab-button
+  color="warning"
+  (click)="agregarComentario = !agregarComentario"
+>
+  <ion-icon [name]="agregarComentario ? 'close' : 'add'"></ion-icon>
+</ion-fab-button>

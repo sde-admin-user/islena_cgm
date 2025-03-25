@@ -331,9 +331,9 @@ console.log('proveedores DB', this.proveedoresDB)
   }
 
   async tiposGastosModal() {
-    const compania = this.usuariosCentroCostosService.centroCosto.coD_COMPANIA;
+    const sucursal = this.usuariosService.usuario.iD_SUCURSAL;
 
-    await this.tiposGastosService.tiposGastosModal(compania);
+    await this.tiposGastosService.tiposGastosModal(sucursal);
 
     if (this.tiposGastosService.tipo) {
       this.limiteGeneral = 0;

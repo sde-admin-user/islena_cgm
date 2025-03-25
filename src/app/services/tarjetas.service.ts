@@ -28,6 +28,10 @@ export class TarjetasService {
     const URL = this.getAPI('get/tarjeta?id='+id);
     return this.http.get<any[]>(URL);
   }
+  private getTarjetasByIdUsuario(idUsuario) {
+    const URL = this.getAPI('get/tarjetas/usuario?idUsuario='+idUsuario);
+    return this.http.get<any[]>(URL);
+  }
   private postTarjeta(tarjeta: any) {
     const URL = this.getAPI('post/tarjeta');
     const options = {
@@ -74,6 +78,10 @@ export class TarjetasService {
   syncGetTarjetaByIdToPromise(id) {
     return this.getTarjetaById(id).toPromise();
   }
+  syncGetTarjetasByIdUsuarioToPromise(idUsuario) {
+    return this.getTarjetasByIdUsuario(idUsuario).toPromise();
+  }
+
 
   syncPostTarjetaToPromise(tarjeta: any) {
     return this.postTarjeta(tarjeta).toPromise();

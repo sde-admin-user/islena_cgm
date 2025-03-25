@@ -1,0 +1,104 @@
+<ion-header mode="ios" class="ion-no-border">
+  <ion-toolbar mode="md">
+    <ion-button slot="start" (click)="regresar()" fill="clear">
+      <ion-icon size="large" name="close-outline"></ion-icon>
+    </ion-button>
+    <ion-title>Perfil Tarjeta</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="card-profile-content">
+  <div class="card-info">
+    <div class="card-header">
+      <h2>{{ tarjeta.nombrE_TARJETA }}</h2>
+      <span class="status"
+        >{{ tarjeta.estado === 'A' ? 'Activa' : 'Inactiva' }}</span
+      >
+    </div>
+
+    <div class="card-details">
+      <div class="detail-row">
+        <span class="label">Número:</span>
+        **** **** **** {{ tarjeta.numerO_TARJETA.slice(-4) }}
+      </div>
+      <div class="detail-row">
+        <span class="label">Banco ID:</span>
+        {{ tarjeta.iD_BANCO }}
+      </div>
+      <div class="detail-row">
+        <span class="label">Tipo:</span>
+        {{ tarjeta.iD_TIPO_TARJETA === 'C' ? 'Crédito' : 'Débito' }}
+      </div>
+      <div class="detail-row">
+        <span class="label">Vencimiento:</span>
+        {{ tarjeta.fechA_VENCIMIENTO }}
+      </div>
+      <div class="detail-row">
+        <span class="label">Moneda:</span>
+        {{ tarjeta.iD_MONEDA === 'C' ? 'Colones' : 'Dolares' }}
+      </div>
+      <div class="detail-row">
+        <span class="label">Límite de Crédito:</span>
+        {{ tarjeta.limitE_DE_CREDITO | number }}
+      </div>
+      <div class="detail-row">
+        <span class="label">Saldo</span>
+        {{ (tarjeta.saldo ? tarjeta.saldo : 0) | number }}
+      </div>
+      <div class="detail-row">
+        <span class="label">Descripción:</span>
+        {{ tarjeta.descripcion }}
+      </div>
+    </div>
+  </div>
+
+  <div class="available-hours" *ngIf="horariosDisponibles.length > 0">
+    <div class="section-title">Horario Disponible</div>
+    <div class="hours-list">
+      <div *ngFor="let horario of horariosDisponibles" class="hours-item">
+        <span class="day">
+          <ion-icon
+            [color]="horario.estado ? 'success':'danger'"
+            [name]="horario.estado ? 'checkmark':'close'"
+          ></ion-icon>
+
+          {{ horario.dia }}</span
+        >
+
+        <span class="time"
+          >{{ horario.horaInicio }} - {{ horario.horaFin }}</span
+        >
+      </div>
+    </div>
+  </div>
+
+  <div class="expense-types" *ngIf="tiposDeGastos.length > 0">
+    <div class="section-title">Tipos de Gastos</div>
+    <div class="expense-list">
+      <div *ngFor="let gasto of tiposDeGastos" class="expense-item">
+        <img
+          class="expense-icon"
+          src="{{ companyDomainApi }}/ver/archivo/{{ rutaImagesTiposGastos }}/{{
+            gasto.imagen
+              }}"
+          onerror="this.onerror=null;this.src='assets/noimage.jpg';"
+          alt="{{ gasto.nombrE_GASTO }}"
+        />
+        <span class="expense-name">{{ gasto.nombrE_GASTO }}</span>
+      </div>
+    </div>
+  </div>
+</ion-content>
+
+<ion-footer class="ion-no-border">
+  <ion-toolbar>
+    <ion-button
+      class="close-button"
+      mode="ios"
+      (click)="regresar()"
+      expand="block"
+    >
+      Cerrar Perfil
+    </ion-button>
+  </ion-toolbar>
+</ion-footer>

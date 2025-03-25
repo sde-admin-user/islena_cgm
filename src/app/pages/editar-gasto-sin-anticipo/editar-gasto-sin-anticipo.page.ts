@@ -21,6 +21,8 @@ import { AdjuntosProcesosService } from 'src/app/services/adjuntos-procesos.serv
 import { TarjetasService } from 'src/app/services/tarjetas.service';
 import { TiposDeGastosTarjetasService } from 'src/app/services/tipos-de-gastos-tarjetas.service';
 import { ComentariosProcesosService } from 'src/app/services/comentarios-procesos.service';
+import { ComentariosPage } from '../comentarios/comentarios.page';
+import { HorarioTarjetasService } from 'src/app/services/horario-tarjetas.service';
 
 @Component({
   selector: 'app-editar-gasto-sin-anticipo',
@@ -30,7 +32,7 @@ import { ComentariosProcesosService } from 'src/app/services/comentarios-proceso
 export class EditarGastoSinAnticipoPage {
   @Input() nuevoGasto: GastoSinAnticipo;
   @Input() tipo: TiposGastos;
-  comentarios: any[]=[];
+  comentarios: any[] = [];
   readonly = true;
 
   sucursales = [];
@@ -52,6 +54,8 @@ export class EditarGastoSinAnticipoPage {
 
   adjuntos: any[] = [];
   tarjetas: any[] = [];
+  tabActual = 'G'; // G / C
+ 
   constructor(
     public alertasService: AlertasService,
     public gastosSinAnticiposService: GastosSinAnticipoService,
@@ -72,14 +76,12 @@ export class EditarGastoSinAnticipoPage {
     public adjuntosProcesosService: AdjuntosProcesosService,
     public tarjetasService: TarjetasService,
     public tiposGastosTarjetasService: TiposDeGastosTarjetasService,
-    public comentatiosProcesosService: ComentariosProcesosService
+    public comentatiosProcesosService: ComentariosProcesosService,
+    public horariosTarjetasService: HorarioTarjetasService
   ) {}
 
   async ionViewWillEnter() {
-    //  this.montoAnterior = this.nuevoGasto.monto;
-    // this.nuevoGasto.tiempo = this.nuevoGasto.tiempo
-    //   ? this.nuevoGasto.tiempo.trim()
-    //   : '';
+    console.log('this.nuevoGasto', this.nuevoGasto);
 
     const gastos = this.cuentasGastosService.cuentasGastos;
     const i = gastos.findIndex(
@@ -92,13 +94,16 @@ export class EditarGastoSinAnticipoPage {
     if (this.nuevoGasto.estado === 'R') {
       this.alertasService.message(
         environment.appName,
-        'El gasto ha sido rechazado. Por favor, revisa los comentarios.'
+        'El gasto ha sido rechazado. Consulta los comentarios para más información.'
       );
     }
+if(this.nuevoGasto.metodO_DE_PAGO === 'T'){
+  this.cargarTarjetas();
+}
     await this.cargarAdjuntos();
+    this.cargarComentarios();
     await this.cargarSucursales();
     await this.cargarCentrosDeCosto();
-    this.cargarComentarios();
   }
 
   async cargarAdjuntos() {
@@ -108,7 +113,6 @@ export class EditarGastoSinAnticipoPage {
         'GSAL'
       );
     this.adjuntos = adjuntos;
-    console.log('this.adjuntos', this.adjuntos);
   }
   async actualziarGasto() {
     if (Number(this.nuevoGasto.monto) <= 0) {
@@ -238,34 +242,28 @@ export class EditarGastoSinAnticipoPage {
       ($event.detail.value * 100) / this.nuevoGasto.monto;
   }
   adjuntarImagen() {
-    this.gestorArchivosService.seleccionarArchivo().then(async (numeroConsecutivo) => {
-      this.changeDetector.detectChanges();
-      await this.gestorArchivosService.enviarArchivos(
-        this.nuevoGasto.id,
-        'GSL'
-      );
-      this.cargarAdjuntos();
-    });
-  }
-  adjuntarImagen222() {
-    this.gestorArchivosService.seleccionarArchivo().then(async (resp) => {
-      this.changeDetector.detectChanges();
-      await this.gestorArchivosService.enviarArchivos(
-        this.nuevoGasto.id,
-        'GSAL'
-      );
-      this.cargarAdjuntos();
-    });
+    this.gestorArchivosService
+      .seleccionarArchivo()
+      .then(async (numeroConsecutivo) => {
+        this.changeDetector.detectChanges();
+        await this.gestorArchivosService.enviarArchivos(
+          this.nuevoGasto.id,
+          'GSAL'
+        );
+        this.cargarAdjuntos();
+      });
   }
 
   calcularMonto() {
     if (!this.tiposGastosService.tipo) {
       return;
     }
-
-    this.nuevoGasto.porcentajeiva = 0;
-    this.nuevoGasto.montoiva = 0;
-
+    if (!this.nuevoGasto.porcentajeiva) {
+      this.nuevoGasto.porcentajeiva = 0;
+    }
+    if (!this.nuevoGasto.montoiva) {
+      this.nuevoGasto.montoiva = 0;
+    }
     // Solo aplicamos el límite si limiteGeneral > 0
     if (this.limiteGeneral > 0) {
       const limiteAjustado =
@@ -343,7 +341,7 @@ export class EditarGastoSinAnticipoPage {
   }
 
   async cargarComentarios() {
-    let comentarios =
+    const comentarios =
       await this.comentatiosProcesosService.syncGetComentariosProcesoByIdToPromise(
         this.nuevoGasto.id,
         'GSAL'
@@ -351,4 +349,54 @@ export class EditarGastoSinAnticipoPage {
     this.comentarios = comentarios;
     console.log('comentarios', comentarios);
   }
+
+  openTab(tab) {
+    this.tabActual = tab;
+  }
+
+  async eliminarAdjunto(index) {
+    await this.adjuntosProcesosService.syncDeleteAdjuntoProcesoToPromise(
+      this.adjuntos[index].id
+    );
+    this.cargarAdjuntos();
+  }
+
+  async mostrarComentarios() {
+    const modal = await this.modalCtrl.create({
+      component: ComentariosPage,
+      componentProps: {
+        id: this.nuevoGasto.id,
+        proceso: 'GSAL',
+      },
+      mode: 'ios',
+    });
+    await modal.present();
+    const { data } = await modal.onDidDismiss();
+    this.cargarComentarios();
+  }
+
+  async cargarTarjetas() {
+    this.tarjetas = [];
+    const tarjetas =
+      await this.tarjetasService.syncGetTarjetasByIdUsuarioToPromise(
+        this.usuariosService.usuario.id
+      );
+      for (const tarjeta of tarjetas) {
+        const tiposDeGastos = await this.tiposGastosTarjetasService.syncGetTiposDeGastosTarjetaToPromise(
+          tarjeta.id
+        );
+
+        const find = tiposDeGastos.find(
+          (t) => t.iD_TIPO_GASTO === this.tiposGastosService.tipo.gasto
+        );
+
+        if (find && tarjeta.estado) {
+          const horarios =  await this.horariosTarjetasService.syncGetHorarioTarjetaToPromise(tarjeta.id);
+          console.log('horarios', horarios);
+          this.tarjetas.push(tarjeta);
+        }
+      }
+
+  }
+
 }

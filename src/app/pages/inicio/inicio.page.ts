@@ -28,9 +28,11 @@ export class InicioPage {
       icon: 'file-tray-full',
     },
     { title: 'Mi Perfil', url: 'perfil', icon: 'person' },
+    { title: 'Mis Tarjetas', url: '/inicio/mis-tarjetas', icon: 'card' },
     { title: 'Información', url: 'informacion', icon: 'information-circle' },
     { title: 'Cerrar Sesión', url: 'salir', icon: 'exit' },
   ];
+
   class = false;
   width: number;
   url = '';
