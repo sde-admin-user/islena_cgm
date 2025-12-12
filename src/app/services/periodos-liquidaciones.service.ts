@@ -31,6 +31,13 @@ export class PeriodosLiquidacionesService {
     );
     return this.http.get<any[]>(URL);
   }
+  private getPeriodoLiquidaciones2() {
+    const URL = this.getAPI(
+      'get/periodos/liquidaciones2'
+    );
+    console.log('URL',URL);
+    return this.http.get<any[]>(URL);
+  }
   private getPeriodoLiquidacionesById(id: number) {
     const URL = this.getAPI(
       'get/periodo/liquidacion?id=' + id
@@ -59,7 +66,7 @@ export class PeriodosLiquidacionesService {
         'Access-Control-Allow-Origin': '*',
       },
     };
-    console.log(URL);
+    console.log(URL, 'putPeriodoLiquidacion');
     console.log(periodoLiquidacion);
     return this.http.put(URL, periodoLiquidacion, options);
   }
@@ -83,6 +90,10 @@ export class PeriodosLiquidacionesService {
   syncGetPeriodoLiquidacionesToPromise( ) {
     return this.getPeriodoLiquidaciones().toPromise();
   }
+  syncGetPeriodoLiquidacionesToPromise2( ) {
+    return this.getPeriodoLiquidaciones2().toPromise();
+  }
+
   syncGetPeriodoLiquidacionesByIdToPromise(id: number) {
     return this.getPeriodoLiquidacionesById(id).toPromise();
   }

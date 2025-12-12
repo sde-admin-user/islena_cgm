@@ -1,0 +1,146 @@
+/* CSS */
+.card-container {
+  margin-bottom: 25px;
+  perspective: 1000px;
+}
+
+.card {
+  height: 200px;
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 15px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+  transform-style: preserve-3d;
+  color: #fff;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+}
+
+.card-background {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  opacity: 0.5;
+  background-size: cover;
+  background-position: center;
+  z-index: 0;
+}
+
+.card-content {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.card-brand {
+  font-size: 24px;
+  font-weight: 600;
+  margin-bottom: 15px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.card-chip {
+  position: absolute;
+  top: 50px;
+  left: 20px;
+}
+
+.card-details {
+  margin-top: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  width: 100%;
+}
+
+.card-number {
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: 2px;
+}
+
+.card-type {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.card-type-label {
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 5px;
+  opacity: 0.8;
+}
+
+.card-validity {
+  font-size: 16px;
+  font-weight: 500;
+  margin-top: 10px;
+}
+
+/* Card Brand Styles with accurate card issuer colors */
+.visa-card {
+  background: linear-gradient(135deg, #0157a2 0%, #1a1f71 100%);
+}
+
+.mastercard-card {
+  background: linear-gradient(90deg, #eb001b 0%, #f79e1b 100%);
+}
+
+.amex-card {
+  background: #2e77bc;
+}
+
+.discover-card {
+  background: linear-gradient(90deg, #f73c19 0%, #ff7f00 100%);
+}
+
+.default-card {
+  /* Matching your app's gold/orange header color */
+  background: linear-gradient(135deg, #f6a71b 0%, #f48024 100%);
+}
+
+/* Card logos */
+.visa-logo {
+  font-family: Arial, sans-serif;
+  color: #fff;
+  font-style: italic;
+  font-weight: bold;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.mastercard-logo {
+  color: #fff;
+  font-weight: bold;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.amex-logo {
+  color: #fff;
+  font-weight: bold;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.discover-logo {
+  color: #fff;
+  font-weight: bold;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.default-logo {
+  color: #fff;
+  font-weight: bold;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}

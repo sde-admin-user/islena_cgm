@@ -1,0 +1,138 @@
+.custom-content {
+  --background: #f5f5f5;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen,
+    Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
+}
+
+ion-header {
+  ion-toolbar {
+    --background: #fcaf18;
+    color: #fff;
+    ion-icon {
+      color: #fff;
+    }
+  }
+}
+
+ion-title {
+  padding: 20px;
+}
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  text-align: center;
+  color: #888;
+
+  ion-icon {
+    font-size: 64px;
+    color: #ccc;
+    margin-bottom: 16px;
+  }
+}
+
+.solicitud-list {
+  padding: 16px;
+}
+
+.solicitud-item {
+  background-color: white;
+  border-radius: 10px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  margin-bottom: 16px;
+  overflow: hidden;
+  transition: transform 0.2s ease;
+
+  &:active {
+    transform: scale(0.98);
+  }
+}
+
+.solicitud-content {
+  padding: 16px;
+}
+
+.solicitud-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.solicitud-description {
+  font-weight: 600;
+  color: #333;
+  font-size: 16px;
+}
+.solicitud-badge {
+  font-size: 14px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-weight: 500;
+
+  &.pendiente {
+    background-color: #ffc107;
+    color: white;
+  }
+
+  &.rechazada {
+    background-color: #f44336;
+    color: white;
+  }
+
+  &.aprobada {
+    background-color: #4caf50;
+    color: white;
+  }
+
+  &.cancelada {
+    background-color: #9e9e9e;
+    color: white;
+  }
+
+  &.finalizada {
+    background-color: #3f51b5; // azul fuerte
+    color: white;
+  }
+
+  &.en-revision {
+    background-color: #00bcd4; // celeste
+    color: white;
+  }
+}
+
+.solicitud-details {
+  color: #666;
+  font-size: 14px;
+}
+
+.fab-container {
+  position: fixed;
+  bottom: 16px;
+  right: 16px;
+}
+
+.fab-button {
+  width: 56px;
+  height: 56px;
+  background-color: #202124;
+  border-radius: 50%;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+  cursor: pointer;
+  transition: transform 0.2s ease;
+
+  ion-icon {
+    color: white;
+    font-size: 24px;
+  }
+
+  &:active {
+    transform: scale(0.9);
+  }
+}

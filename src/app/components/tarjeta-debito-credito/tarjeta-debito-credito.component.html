@@ -1,0 +1,25 @@
+<!-- HTML -->
+<div class="card-container" *ngIf="this.tarjeta">
+  <div class="card" [ngClass]="getMarcaClass(tarjeta.iD_MARCA_TARJETA)">
+    <div class="card-background"></div>
+    <div class="card-content">
+      <div class="card-brand">{{this.tarjeta.nombrE_TARJETA}}</div>
+      <div class="card-chip">
+        <svg width="50" height="40" viewBox="0 0 50 40">
+          <rect x="5" y="5" width="40" height="30" rx="3" fill="#e6be4b" />
+          <rect x="10" y="15" width="30" height="10" fill="#f8d887" />
+        </svg>
+      </div>
+      <div class="card-details">
+        <span class="card-number">•••• {{ tarjeta.numerO_TARJETA?.slice(-4) }}</span>
+        <div class="card-type">
+          <span class="card-type-label">{{this.tarjeta.iD_TIPO_TARJETA === 'C' ? 'Crédito' : 'Débito'}}</span>
+          <div [ngClass]="getBrandLogoClass(tarjeta.iD_MARCA_TARJETA)">
+            {{ getMarcaNombre(tarjeta.iD_MARCA_TARJETA) }}
+          </div>
+        </div>
+      </div>
+      <div class="card-validity">SALDO {{this.tarjeta.saldo | colones }}</div>
+    </div>
+  </div>
+</div>

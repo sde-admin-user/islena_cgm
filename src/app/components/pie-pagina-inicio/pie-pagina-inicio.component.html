@@ -2,7 +2,7 @@
   <ion-toolbar>
     <ion-segment
       value="{{ getActiveSegment() }}"
-      style="--background: transparent; --indicator-color: #fab022"
+      style="--background: transparent; --indicator-color: #202124"
     >
       <ion-segment-button
         value="gastos"
@@ -10,7 +10,7 @@
       >
         <ion-icon
           [name]="router.url === '/inicio/mis-gastos' ? 'home' : 'home-outline'"
-          style="--color: #fab022"
+          style="--color: #202124"
         ></ion-icon>
       </ion-segment-button>
 
@@ -22,7 +22,7 @@
           [name]="
             router.url === '/inicio/historial' ? 'search' : 'search-outline'
           "
-          style="--color: #fab022"
+          style="--color: #202124"
         ></ion-icon>
       </ion-segment-button>
 

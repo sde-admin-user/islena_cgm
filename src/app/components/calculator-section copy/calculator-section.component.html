@@ -1,0 +1,29 @@
+
+    <!-- Calculator Section -->
+    <div class="calculator-section">
+      <div class="calculator-grid">
+        <button class="calc-button" (click)="agregarNumero('7')">7</button>
+        <button class="calc-button" (click)="agregarNumero('8')">8</button>
+        <button class="calc-button" (click)="agregarNumero('9')">9</button>
+        <!-- <button class="calc-button operator" (click)="operacion('/')">÷</button> -->
+
+        <button class="calc-button" (click)="agregarNumero('4')">4</button>
+        <button class="calc-button" (click)="agregarNumero('5')">5</button>
+        <button class="calc-button" (click)="agregarNumero('6')">6</button>
+        <!-- <button class="calc-button operator" (click)="operacion('*')">×</button> -->
+
+        <button class="calc-button" (click)="agregarNumero('1')">1</button>
+        <button class="calc-button" (click)="agregarNumero('2')">2</button>
+        <button class="calc-button" (click)="agregarNumero('3')">3</button>
+        <!-- <button class="calc-button operator" (click)="operacion('-')">−</button> -->
+
+        <button class="calc-button" (click)="agregarNumero('.')">.</button>
+        <button class="calc-button" (click)="agregarNumero('0')">0</button>
+        <button class="calc-button" (click)="borrar()">
+          <ion-icon name="backspace-outline"></ion-icon>
+        </button>
+        <!-- <button class="calc-button operator" (click)="operacion('+')">+</button> -->
+
+        <button class="calc-button equals" (click)="calcular()">=</button>
+      </div>
+    </div>

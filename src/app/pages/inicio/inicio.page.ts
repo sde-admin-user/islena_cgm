@@ -21,7 +21,7 @@ export class InicioPage {
   value1 = new Date(this.y, this.m, 1).toISOString();
   value2 = new Date(this.y, this.m + 1, 0).toISOString();
   public appPages = [
-    { title: 'Inicio', url: '/inicio/mis-gastos', icon: 'home' },
+    { title: 'Inicio', url: '/inicio/menu', icon: 'home' },
     {
       title: 'Solicitudes',
       url: '/inicio/solicitudes',
@@ -53,7 +53,7 @@ export class InicioPage {
   ngOnInit() {
     if (!this.platform.is('mobileweb')) {
       StatusBar.setOverlaysWebView({ overlay: false });
-      StatusBar.setBackgroundColor({ color: '#fab022' });
+      StatusBar.setBackgroundColor({ color: '#202124' });
     }
   }
   menuAction(url) {

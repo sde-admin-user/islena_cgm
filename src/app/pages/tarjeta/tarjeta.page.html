@@ -8,6 +8,15 @@
 </ion-header>
 
 <ion-content class="card-profile-content">
+
+ <div class="card-container">
+  <br>
+  <app-tarjeta-debito-credito
+  [tarjeta]="tarjeta"
+  ></app-tarjeta-debito-credito>
+
+ </div>
+
   <div class="card-info">
     <div class="card-header">
       <h2>{{ tarjeta.nombrE_TARJETA }}</h2>
@@ -90,15 +99,3 @@
   </div>
 </ion-content>
 
-<ion-footer class="ion-no-border">
-  <ion-toolbar>
-    <ion-button
-      class="close-button"
-      mode="ios"
-      (click)="regresar()"
-      expand="block"
-    >
-      Cerrar Perfil
-    </ion-button>
-  </ion-toolbar>
-</ion-footer>

@@ -5,14 +5,32 @@
     <ion-icon size="large" name="close-outline"></ion-icon>
    </ion-button>
    <ion-title>Detalle Notificacion</ion-title>
-
+    <ion-button
+      size="small"
+      slot="end"
+      mode="ios"
+      (click)="actualizarNotificacion()"
+      fill="clear"
+    >
+      <i class="white-icon">
+        <img
+          src="assets/google_icons/check_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg"
+          alt="check"
+        />
+      </i>
+    </ion-button>
   </ion-toolbar>
 
  </ion-header>
- <ion-content class="ion-padding">
+ <ion-content >
+  <h3>
+    Detalle
+  </h3>
+<ion-item lines="full">
 <ion-label class="ion-text-wrap">
   {{notificacion.descripcion}}
 </ion-label>
+</ion-item>
 
 
 
@@ -20,10 +38,4 @@
 
  </ion-content>
 
- <ion-footer class="ion-no-border" mode="ios">
-  <ion-toolbar mode="md">
-<ion-button (click)="actualizarNotificacion()" class="ion-margin"  expand="block"  mode="ios">
-  Recibir consentimiento
-</ion-button>
-  </ion-toolbar>
-</ion-footer>
+

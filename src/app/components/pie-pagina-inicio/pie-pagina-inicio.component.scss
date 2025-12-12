@@ -10,9 +10,9 @@ ion-toolbar {
 }
 
 ion-segment {
-  --indicator-background: #fab022; /* Color of the indicator */
+  --indicator-background: #202124; /* Color of the indicator */
   --indicator-box-shadow: none;
-  --color-checked: #fab022; /* Color of the text/icon when segment is active */
+  --color-checked: #202124; /* Color of the text/icon when segment is active */
   --color: #666; /* Color of the text/icon when segment is not active */
   --background: transparent; /* Makes the background transparent */
   justify-content: center;
@@ -41,6 +41,6 @@ ion-segment-button.activated ion-icon {
   transform: scale(1.1); /* Slightly scale up the active icon */
 }
 ion-segment-button {
-  // --background-checked: #fab022;
-  --color-checked: #fab022;
+  // --background-checked: #202124;
+  --color-checked: #202124;
 }

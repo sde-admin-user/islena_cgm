@@ -1,6 +1,6 @@
 ion-header {
   ion-toolbar {
-    --background: #fab022;
+    --background: #202124;
     color: #fff;
     ion-icon {
       color: #fff;
@@ -19,8 +19,9 @@ h1 {
 }
 
 h3 {
-  color: #939fab;
+  font-size: 18px;
   font-weight: 600;
+  margin-left: 1rem;
 }
 
 form {
@@ -45,7 +46,7 @@ form {
   a {
     text-decoration: none;
     font-weight: 600;
-    color: #fab022;
+    color: #202124;
   }
 }
 
@@ -83,7 +84,7 @@ form {
   }
 
   input:focus {
-    border-color: #fab022;
+    border-color: #202124;
   }
 
   .label-focused {
@@ -129,5 +130,5 @@ form {
 }
 
 ion-footer ion-button {
-  --background: #fab022;
+  --background: #202124;
 }

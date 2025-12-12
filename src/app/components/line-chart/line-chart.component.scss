@@ -1,0 +1,66 @@
+canvas {
+    height: 25vh;
+    max-height: 25vh;
+}
+
+
+i {
+  filter: brightness(0) saturate(100%) invert(9%) sepia(75%) saturate(23%) hue-rotate(8deg) brightness(94%) contrast(96%);
+}
+:host-context(body.dark){
+  i{
+    filter: brightness(0) saturate(100%) invert(98%) sepia(0%) saturate(1628%) hue-rotate(106deg) brightness(123%) contrast(100%);
+  }
+}
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: transparent;
+    padding: 10px 20px;
+    border-radius: 10px;
+    color: var(--ion-color-dark);
+}
+.logo {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+}
+.logo-icon {
+    display: flex;
+    align-items: center;
+}
+.logo-text {
+    font-size: 18px;
+    font-weight: bold;
+}
+.dropdown {
+    position: relative;
+}
+.dropdown-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+    background-color: var(--ion-color-light);
+    border: none;
+    padding: 10px 15px;
+    border-radius: 50px;
+    cursor: pointer;
+    color:var(--ion-color-dark);
+    font-weight: 500;
+}
+.dropdown-icon {
+    margin-left: 5px;
+}
+i, img {
+    height: 24px;
+}
+
+
+@media screen and (min-width:992px){
+  canvas {
+    height: 50vh;
+    max-height: 50vh;
+}
+}

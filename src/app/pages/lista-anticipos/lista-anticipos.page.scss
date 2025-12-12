@@ -2,3 +2,62 @@ ion-toolbar{
     --background:#fff!important;
     margin-top: 1rem;
 }
+
+/* empty-state.component.css */
+.empty-container {
+  padding: 20px;
+  font-family: Arial, sans-serif;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  margin-bottom: 15px;
+}
+
+.col-12 {
+  width: 100%;
+  margin-bottom: 15px;
+}
+
+.message-card {
+  background-color: #f8f9fa;
+  border-radius: 4px; /* Less rounded corners */
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  padding: 20px;
+}
+
+.message-content {
+  text-align: center;
+}
+
+.icon-container {
+  margin-bottom: 16px;
+}
+
+.no-data-text {
+  font-size: 16px;
+  color: #333; /* Darker gray for better visibility */
+  text-transform: capitalize;
+  font-weight: 600;
+}
+.request-button {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  background-color: transparent;
+  color: #2b3a55; /* Darker blue color */
+  font-size: 14px;
+  font-weight: 500;
+  text-align: center;
+  border: 1px solid #2b3a55; /* Matching border color */
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.3s, color 0.3s;
+  margin-top: 8px;
+}
+
+.request-button:hover {
+  background-color: rgba(43, 58, 85, 0.1); /* Matching hover background */
+  color: #1a2538; /* Even darker on hover */
+}

@@ -96,21 +96,6 @@ const routes: Routes = [
         (m) => m.MiPerfilPageModule
       ),
   },
-
-  {
-    path: 'liquidaciones',
-    loadChildren: () =>
-      import('./pages/liquidaciones/liquidaciones.module').then(
-        (m) => m.LiquidacionesPageModule
-      ),
-  },
-  {
-    path: 'formulario-liquidacion',
-    loadChildren: () =>
-      import(
-        './pages/formulario-liquidacion/formulario-liquidacion.module'
-      ).then((m) => m.FormularioLiquidacionPageModule),
-  },
   {
     path: 'notificaciones',
     loadChildren: () =>
@@ -124,14 +109,6 @@ const routes: Routes = [
       import(
         './pages/detalle-notificaciones/detalle-notificaciones.module'
       ).then((m) => m.DetalleNotificacionesPageModule),
-  },
-
-  {
-    path: 'filtro-historial',
-    loadChildren: () =>
-      import('./pages/filtro-historial/filtro-historial.module').then(
-        (m) => m.FiltroHistorialPageModule
-      ),
   },
   {
     path: 'crear-editar-solicitud',
@@ -173,8 +150,8 @@ const routes: Routes = [
   {
     path: 'tarjeta',
     loadChildren: () => import('./pages/tarjeta/tarjeta.module').then( m => m.TarjetaPageModule)
-  },
- 
+  }
+
 ];
 
 @NgModule({

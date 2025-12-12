@@ -1,0 +1,42 @@
+<app-encabezado titulo="SD1 Móvil"></app-encabezado>
+<ion-content>
+  <div class="wallet-container">
+    <header>
+      <h1>Cartera</h1>
+    </header>
+
+    <swiper-container class="mySwiper"
+    [spaceBetween]="10"
+    navigation="false"
+    pagination="true"
+     >
+
+      <swiper-slide *ngFor="let tarjeta of servicioCompartidoService.tarjetas">    <app-tarjeta-debito-credito
+(click)="perfilTarjeta(tarjeta)"
+        [tarjeta]="tarjeta"
+      ></app-tarjeta-debito-credito></swiper-slide>
+
+    </swiper-container>
+
+
+
+    <div class="feature-section">
+      <ng-template ngFor let-item [ngForOf]="menu">
+        <div
+          (click)="ejecutarAccion(item.accionEjecutar)"
+          class="feature lista-anticipos"
+        >
+          <div class="feature-logo anticipos-logo">
+            <img [src]="item.imagen" [alt]="item.imagen" />
+          </div>
+          <div class="feature-content">
+            <h3>{{item.titulo}}</h3>
+            <p>{{item.descripcion}}</p>
+
+            <a>{{item.accion}}</a>
+          </div>
+        </div>
+      </ng-template>
+    </div>
+  </div>
+</ion-content>

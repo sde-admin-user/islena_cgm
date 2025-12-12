@@ -1,9 +1,12 @@
 ion-header {
   ion-toolbar {
-    --background: #fab022;
-    color: #fff;
+    --background:var(--main-color);
+    color: var(--white-color);
+    ion-title {
+      font-weight: bold;
+    }
     ion-icon {
-      color: #fff;
+      color: var(--white-color);
     }
   }
 }
@@ -11,7 +14,7 @@ ion-header {
 ion-button {
   --box-shadow: none;
   --border-radius: 10px;
-  --background: #fab022;
+  --background: var(--main-color);
 }
 
 .custom-icon {
@@ -29,6 +32,9 @@ ion-card-title {
     Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
 }
 
+.card-container {
+  margin: 15px;
+}
 .card-info {
   background-color: white;
   margin: 15px;

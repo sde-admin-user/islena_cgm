@@ -3,143 +3,194 @@
     <ion-button slot="start" (click)="regresar()" fill="clear">
       <ion-icon size="large" name="close-outline"></ion-icon>
     </ion-button>
-    <ion-title>{{ solicitud.id ? 'Editar' : 'Crear '}}  Solicitud</ion-title>
-    <ion-button
+    <ion-title class="ion-text-center">{{ solicitud.id ? 'Editar' : 'Crear' }} Solicitud</ion-title>
+    <!-- <ion-button
+      size="small"
       slot="end"
       *ngIf="solicitud.id && solicitud.estado !== 'A'"
       mode="ios"
-      (click)="finalizar()"
+      (click)="presentDeleteAlert()"
       fill="clear"
     >
-      <ion-icon color="danger" name="trash"></ion-icon>
+      <i class="white-icon">
+        <img
+          src="assets/google_icons/delete_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg"
+          alt="delete"
+        />
+      </i>
+    </ion-button> -->
+        <ion-button
+      slot="end"
+      (click)="actualizarSolicitud()"
+      fill="clear"
+    >
+      <ion-icon size="large" name="checkmark-outline"></ion-icon>
     </ion-button>
   </ion-toolbar>
 </ion-header>
-<ion-content *ngIf="solicitud">
-  <form id="form" #fRegistroGasto="ngForm">
-    <ion-grid>
-      <ion-row>
-        <ion-col size="12">
-          <ion-item>
-            <ion-label>Sucursales</ion-label>
-            <ion-select
-              name="compania"
-              [(ngModel)]="solicitud.iD_SUCURSAL"
-              placeholder="Seleccionar"
-            >
-            <ng-template ngFor let-item [ngForOf]="sucursalesService.sucursales">
 
-              <ion-select-option
-              *ngIf=" item.id > 1"
-                [value]="item.id"
+<ion-content color="light">
+  <!-- Simple Status Text -->
+  <div class="status-text" *ngIf="!solicitud.iD_SUCURSAL">
+    Seleccione una sucursal para continuar
+  </div>
+  <div class="status-text" *ngIf="solicitud.iD_SUCURSAL" (click)="mostrarComentarios()">
+   Lista de Comentarios
+  </div>
+  <!-- General Details Section -->
+  <div class="section">
+    <div class="section-header">
+      <h3 class="section-title">Detalles Generales</h3>
+      <p class="section-description">Información básica de la solicitud</p>
+    </div>
 
-                >{{item.nombrE_SUCURSAL}}</ion-select-option
-              >
-            </ng-template>
+    <div class="inputs-container">
+      <!-- Sucursal -->
+      <div class="input-row">
+        <label class="input-label">Sucursal</label>
+        <ion-select
+          [disabled]="solicitud.estado === 'A'"
+          (ionChange)="fjujoAprobacionesService.cargarFlujos(solicitud.iD_SUCURSAL, 'AS')"
+          name="compania"
+          [(ngModel)]="solicitud.iD_SUCURSAL"
+          placeholder="Seleccionar sucursal"
+        >
+          <ng-container *ngFor="let item of sucursalesService.sucursales">
+            <ion-select-option *ngIf="item.id > 1" [value]="item.id">
+              {{ item.nombrE_SUCURSAL }}
+            </ion-select-option>
+          </ng-container>
+        </ion-select>
+      </div>
 
-            </ion-select>
-          </ion-item>
-        </ion-col>
-        <ion-col size="12">
-          <ion-item>
-            <ion-label>Moneda</ion-label>
-            <ion-select
-              name="moneda"
-              [(ngModel)]="solicitud.moneda"
-              placeholder="Seleccionar"
-            >
-              <ion-select-option value="C">Colones</ion-select-option>
-              <ion-select-option value="D">Dolares</ion-select-option>
-            </ion-select>
-          </ion-item>
-        </ion-col>
+      <!-- Tipo de Solicitud -->
+      <div class="input-row">
+        <label class="input-label">Tipo de Solicitud</label>
+        <ion-select
+          [disabled]="solicitud.estado === 'A'"
+          name="tipO_SOLICITUD"
+          [(ngModel)]="solicitud.tipO_SOLICITUD"
+          placeholder="Seleccionar tipo"
+        >
+          <ion-select-option value="A">Anticipo</ion-select-option>
+          <ion-select-option value="T">Tarjeta</ion-select-option>
+        </ion-select>
+      </div>
 
-        <ion-col size="12">
-          <ion-item>
-            <ion-label>Fecha Inicio</ion-label>
-            <ion-input
-              [readonly]="readonly"
-              (click)="calendarioPopOver(1)"
-              name="fechaInicio"
-              type="text"
-              ngModel="{{solicitud.fechA_INICIO | date}}"
-            ></ion-input>
-          </ion-item>
-        </ion-col>
+      <!-- Moneda -->
+      <div class="input-row">
+        <label class="input-label">Moneda</label>
+        <ion-select
+          [disabled]="solicitud.estado === 'A'"
+          name="moneda"
+          [(ngModel)]="solicitud.moneda"
+          placeholder="Seleccionar moneda"
+        >
+          <ion-select-option value="C">Colones ₡</ion-select-option>
+          <!-- <ion-select-option value="D">Dólares $</ion-select-option> -->
+        </ion-select>
+      </div>
 
-        <ion-col size="12">
-          <ion-item>
-            <ion-label>Fecha Fin</ion-label>
-            <ion-input
-              [readonly]="readonly"
-              (click)="calendarioPopOver(2)"
-              name="fechaFin"
-              type="text"
-              ngModel="{{solicitud.fechA_FIN | date}}"
-            ></ion-input>
-          </ion-item>
-        </ion-col>
+      <!-- Fecha Inicio -->
+      <div class="input-row" *ngIf="solicitud.tipO_SOLICITUD === 'A'">
+        <label class="input-label">Fecha Inicio</label>
+        <div class="input-field" (click)="calendarioPopOver(1)">
+          <span class="input-value"
+            >{{ solicitud.fechA_INICIO ? (solicitud.fechA_INICIO | date:'dd/MM/yyyy') :
+            'Seleccionar fecha inicio' }}</span
+          >
+        </div>
+      </div>
 
-        <ion-col size="12">
-          <ion-item>
-            <ion-label>Descripcion</ion-label>
-            <ion-input
-              name="descripcion"
-              type="text"
-              label="Descripcion"
-              [(ngModel)]="solicitud.descripcion"
-            ></ion-input>
-          </ion-item>
-        </ion-col>
+      <!-- Fecha Fin -->
+      <div class="input-row" *ngIf="solicitud.tipO_SOLICITUD === 'A'">
+        <label class="input-label">Fecha Fin</label>
+        <div class="input-field" (click)="calendarioPopOver(2)">
+          <span class="input-value"
+            >{{ solicitud.fechA_FIN ? (solicitud.fechA_FIN | date:'dd/MM/yyyy') :
+            'Seleccionar fecha fin' }}</span
+          >
+        </div>
+      </div>
 
-        <ion-col size="12">
-          <ion-item>
-            <ion-label>Monto</ion-label>
-            <ion-input
-              name="montO_SOLICITADO"
-              type="number"
-              [(ngModel)]="solicitud.montO_SOLICITADO"
-            ></ion-input>
-          </ion-item>
-        </ion-col>
+      <!-- Título -->
+      <div class="input-row">
+        <label class="input-label">Título</label>
+        <ion-input
+          [readonly]="solicitud.estado === 'A'"
+          name="titulo"
+          type="text"
+          [(ngModel)]="solicitud.titulo"
+          placeholder="Ingresar título de la solicitud"
+        ></ion-input>
+      </div>
+    </div>
+  </div>
 
-        <ion-col size="12" *ngIf="solicitud.montO_APROBADO">
-          <ion-item>
-            <ion-label>Monto Aprobado</ion-label>
-            <ion-input
-              [readonly]="readonly"
-              name="montO_APROBADO"
-              type="number"
-              label="Monto Aprobado"
-              [(ngModel)]="solicitud.montO_APROBADO"
-            ></ion-input>
-          </ion-item>
-        </ion-col>
-        <ion-col size="12" *ngIf="solicitud.resolucion">
-          <ion-item>
-            <ion-label>Resolucionl</ion-label>
-            <ion-input
-              [readonly]="readonly"
-              name="resolucion"
-              type="text"
-              label="Resolucion"
-              [(ngModel)]="solicitud.resolucion"
-            ></ion-input>
-          </ion-item>
-        </ion-col>
-      </ion-row>
-    </ion-grid>
-  </form>
+  <!-- Description Section -->
+  <div class="section">
+    <div class="section-header">
+      <h3 class="section-title">Descripción</h3>
+      <p class="section-description">Detalles adicionales de la solicitud</p>
+    </div>
+
+    <div class="inputs-container">
+      <div class="textarea-row">
+        <label class="input-label">Descripción Detallada</label>
+        <ion-input
+          [readonly]="solicitud.estado === 'A'"
+          name="descripcion"
+          [(ngModel)]="solicitud.descripcion"
+          placeholder="Describa los detalles de su solicitud."
+        ></ion-input>
+      </div>
+    </div>
+  </div>
+
+  <!-- Financial Details Section -->
+  <div class="section">
+    <div class="section-header">
+      <h3 class="section-title">Detalles Financieros</h3>
+      <p class="section-description">Montos de la solicitud</p>
+    </div>
+
+    <div class="inputs-container">
+      <!-- Monto Solicitado -->
+      <div class="input-row">
+        <label class="input-label">Monto Solicitado</label>
+        <div class="input-field number-field">
+          <ion-input
+            class="number-input"
+            [readonly]="solicitud.estado === 'A'"
+            name="montO_SOLICITADO"
+            type="number"
+            [(ngModel)]="solicitud.montO_SOLICITADO"
+            placeholder="0.00"
+          ></ion-input>
+        </div>
+      </div>
+
+      <!-- Monto Aprobado -->
+      <div class="input-row" *ngIf="solicitud.montO_APROBADO">
+        <label class="input-label">Monto Aprobado</label>
+        <div class="input-field number-field">
+          <span class="total-amount">{{ solicitud.montO_APROBADO || '0.00' }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
 </ion-content>
-<ion-footer *ngIf="solicitud.estado !== 'A'" class="ion-no-border">
-  <ion-toolbar>
+
+<!-- <ion-footer mode="ios" *ngIf="solicitud.estado !== 'A'" class="">
+  <ion-toolbar mode="md">
     <ion-button
-      (click)="actualziarGasto()"
+    color="dark"
+      (click)="actualizarSolicitud()"
       class="ion-margin"
-      mode="ios"
       expand="block"
+      mode="ios"
     >
-      {{ solicitud.id ? 'Editar' : 'Crear '}} Solicitud
+      {{ solicitud.id ? 'Editar' : 'Crear' }} Solicitud
     </ion-button>
   </ion-toolbar>
-</ion-footer>
+</ion-footer> -->

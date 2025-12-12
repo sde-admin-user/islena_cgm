@@ -31,9 +31,16 @@ public http: HttpClient
     return URL;
   }
 
- 
+  private getGastosLineaAnticipoUsuario(id: number, usuario: string){
+    let URL = this.getIRPURL('get/gastos/linea/anticipo/usuario?id=','');
+    URL = URL+id+'&usuario='+usuario;
+        console.log('URL', URL);
+    return this.http.get<GastoConAnticipo[]>(URL);
 
- 
+  }
+
+
+
   private getUsuarioGastosConAnticipoEstado(anticipo:number, estado:string){
     let URL = this.getIRPURL(environment.getGastosConAnticipoEstado,'');
     URL = URL+anticipo+'&estado='+estado;
@@ -88,11 +95,19 @@ public http: HttpClient
         }
     return this.http.delete(URL,options);
   }
-  
- 
+
+
   getUsuarioGastosConAnticipoEstadoToPromise(anticipo:number, estado:string){
     return this.getUsuarioGastosConAnticipoEstado(anticipo, estado).toPromise();
    }
+
+   getGastosLineaAnticipoUsuariooPromise(id:number, usuario:string){
+    return this.getGastosLineaAnticipoUsuario(id, usuario).toPromise();
+   }
+
+
+
+
   syncPostGastoConAnticipoToPromise(lineasGasto:GastoConAnticipo[]){
     return this.postGastoConAnticipo(lineasGasto).toPromise();
   }

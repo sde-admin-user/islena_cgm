@@ -9,12 +9,12 @@ import { EstadosCuenta } from '../models/estadosCuenta';
 export class EstadoCuentaService {
   constructor(
     public http: HttpClient
-    
+
       ) { }
-    
+
       private getIRPURL( api: string, id: string ){
         let test: string = '';
-    
+
         if ( !environment.prdMode ) {
           test = environment.TestURL;
         }
@@ -22,22 +22,22 @@ export class EstadoCuentaService {
         console.log(URL);
         return URL;
       }
-    
-     
-    
-     
-      private getUsuarioEstadosCuenta(id:string){
+
+
+
+
+      private getUsuarioEstadosCuenta(id:any){
         let URL = this.getIRPURL(environment.getUsuarioEstadosCuenta,id);
             console.log('URL', URL)
         return this.http.get<EstadosCuenta[]>(URL);
-    
+
       }
-    
-    
-      syncGetUsuarioEstadosCuentaToPromise(id:string){
+
+
+      syncGetUsuarioEstadosCuentaToPromise(id:any){
 
         return this.getUsuarioEstadosCuenta(id).toPromise();
       }
-   
-    
+
+
 }

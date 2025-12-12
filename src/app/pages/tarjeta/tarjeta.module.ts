@@ -7,13 +7,15 @@ import { IonicModule } from '@ionic/angular';
 import { TarjetaPageRoutingModule } from './tarjeta-routing.module';
 
 import { TarjetaPage } from './tarjeta.page';
+import { ComponentModule } from 'src/app/components/component.module';
 
 @NgModule({
   imports: [
     CommonModule,
     FormsModule,
     IonicModule,
-    TarjetaPageRoutingModule
+    TarjetaPageRoutingModule,
+    ComponentModule
   ],
   declarations: [TarjetaPage]
 })

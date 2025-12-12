@@ -28,8 +28,16 @@ export class LineasAnticiposService {
 
   constructor(public http: HttpClient) {}
 
+
+  syncGetLineaAnticipoToPromise(id: number, usuario: string) {
+    return this.getLineaAnticipo(id,usuario).toPromise();
+  }
+  syncGetAnticipoLineaGastosToPromise(anticipo) {
+    return this.getAnticipoLineaGastos(anticipo).toPromise();
+  }
+
   private getIRPURL(api: string, id: string) {
-    let test: string = '';
+    let test = '';
 
     if (!environment.prdMode) {
       test = environment.TestURL;
@@ -44,8 +52,10 @@ export class LineasAnticiposService {
     console.log('URL', URL);
     return this.http.get<GastoConAnticipo[]>(URL);
   }
-
-  syncGetAnticipoLineaGastosToPromise(anticipo) {
-    return this.getAnticipoLineaGastos(anticipo).toPromise();
+  private getLineaAnticipo(id: number, usuario: string) {
+    let URL = this.getIRPURL('get/usuario/linea/anticipo?id=', '');
+    URL = URL + id+'&usuario='+usuario;
+    console.log('URL', URL);
+    return this.http.get<GastoConAnticipo[]>(URL);
   }
 }

@@ -1,0 +1,170 @@
+<ion-header mode="ios" class="ion-no-border ion-header">
+  <ion-toolbar mode="md">
+    <ion-button slot="start" (click)="regresar()" fill="clear">
+      <ion-icon size="large" name="arrow-back-outline"></ion-icon>
+    </ion-button>
+    <ion-title>Detalle Liquidación </ion-title>
+    <ion-button (click)="generarPdf()"   fill="solid"  color="danger" slot="end" style="margin-right: 10px;">
+    PDF
+    <ion-icon style="margin-left: 4px;" name="cloud-download-outline"></ion-icon>
+    </ion-button>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="custom-content">
+  <br />
+  <app-doughnut-chart
+    chartId="D1"
+    [colors]="colors"
+    *ngIf="cargaFinalizada"
+    [title]="title"
+    [labels]="labels"
+    [data]="data"
+  ></app-doughnut-chart>
+
+  <ion-header mode="ios" *ngIf="tab === 'resumen'">
+    <ion-toolbar mode="md">
+      <ion-title class="ion-title">Desgloce Liquidación</ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  <ion-list *ngIf="tab === 'resumen'" lines="full">
+    <ion-item>
+      <ion-label>Detalle : {{liquidacion.detalle}}</ion-label>
+    </ion-item>
+    <ion-item>
+      <ion-label>Periodo : {{ liquidacion.fechaInicio |  date:
+        'dd/MM/yyyy' }} - {{ liquidacion.fechaFin |  date:
+          'dd/MM/yyyy' }} </ion-label>
+    </ion-item>
+    <ion-item>
+      <ion-label>Sucursal : {{liquidacion.sucursal  | sucursales    }}</ion-label>
+    </ion-item>
+    <ion-item *ngIf="this.tipo === 'A'">
+      <ion-label>Dispensado :
+
+
+      </ion-label>
+      <ion-label slot="end">{{ liquidacion.dispensado| colones : 2 : '.' : ',' : liquidacion.moneda }}</ion-label>
+    </ion-item>
+    <ion-item *ngIf="this.tipo === 'A'">
+      <ion-label>Consumido :
+
+      </ion-label>
+      <ion-label slot="end">
+        {{ liquidacion.consumido| colones : 2 : '.' : ',' : liquidacion.moneda }}
+      </ion-label>
+    </ion-item>
+    <ion-item *ngIf="liquidacion.restante > 0 && this.tipo === 'A'">
+      <ion-label>Restante :
+
+      </ion-label>
+      <ion-label slot="end">     {{ liquidacion.restante| colones : 2 : '.' : ',' : liquidacion.moneda }}</ion-label>
+    </ion-item>
+    <ion-item detail *ngIf="liquidacion.sobrante > 0 && this.tipo === 'A'">
+      <ion-label>Sobrante :
+
+      </ion-label>
+      <ion-label slot="end">
+        {{ liquidacion.sobrante| colones : 2 : '.' : ',' : liquidacion.moneda }}
+      </ion-label>
+    </ion-item>
+    <ion-item detail *ngIf="liquidacion.faltante > 0 && this.tipo === 'A'">
+      <ion-label>Faltante :
+
+      </ion-label>
+      <ion-label slot="end">    {{ liquidacion.faltante | colones : 2 : '.' : ',' : liquidacion.moneda }}</ion-label>
+    </ion-item>
+    <ion-item detail *ngIf="liquidacion.excedente  > 0 && this.tipo === 'A'">
+      <ion-label>Excedente :
+
+      </ion-label>
+      <ion-label slot="end">
+        {{ liquidacion.excedente | colones : 2 : '.' : ',' : liquidacion.moneda }}
+      </ion-label>
+    </ion-item>
+  </ion-list>
+  <ion-header mode="ios" *ngIf="tab !== 'resumen'">
+    <ion-toolbar mode="md">
+      <ion-title class="ion-title">Historial Gastos</ion-title>
+    </ion-toolbar>
+  </ion-header>
+  <ion-accordion-group  >
+
+ <ion-accordion value="first">
+  <ion-item slot="header"  >
+    <ion-label>Historial de Gastos</ion-label>
+  </ion-item>
+  <div   slot="content">
+    <ng-template ngFor let-gasto [ngForOf]="listaGastos" let-i="index">
+      <ion-item  class="card-item" lines="none" >
+        <div class="card-avatar">
+          <!-- You can replace this with an actual image -->
+          <div class="avatar-placeholder">
+            <img
+              class="column-avatar"
+              src="{{ companyDomainApi }}/ver/archivo/{{ rutaImagesTiposGastos }}/{{
+                imagenT(gasto)
+              }}"
+              onerror="this.onerror=null;this.src='assets/noimage.jpg';"
+              alt="{{ gasto.iD_CUENTA_GASTO }}"
+            />
+          </div>
+        </div>
+        <div class="card-content">
+          <div class="card-header">
+            <span class="card-description">{{ gasto.descripcion }}</span>
+            <span
+            class="card-badge"
+            [ngClass]="{
+              'en-revision': gasto.estado === 'RA',
+              'pendiente': gasto.estado === 'I',
+              'rechazada': gasto.estado === 'R',
+              'aprobada': gasto.estado === 'A',
+              'cancelada': gasto.estado === 'C'
+            }"
+          >
+            {{
+              gasto.estado === 'RA' ? 'En revisión' :
+              gasto.estado === 'I' ? 'Pendiente' :
+              gasto.estado === 'R' ? 'Rechazada' :
+              gasto.estado === 'A' ? 'Aprobada' :
+              'Cancelada'
+            }}
+          </span>
+
+          </div>
+          <div class="card-details">
+            {{ gasto.fecha | date }} | {{ gasto.total | colones }}
+          </div>
+        </div>
+
+      </ion-item>
+    </ng-template>
+
+
+  </div>
+</ion-accordion>
+
+  </ion-accordion-group>
+
+</ion-content>
+
+<app-alert-message
+*ngIf=" liquidacion && liquidacion.estado === 'RA' && tipo === 'A'"
+  [alertType]="'warning'"
+  [i]="1"
+  [absolute]="true"
+  [closeAlerButton]="true"
+  [message]="'El anticipo está siendo revisado. Le notificaremos tan pronto finalice el proceso.'"
+></app-alert-message>
+
+
+<app-alert-message
+*ngIf=" liquidacion && liquidacion.estado === 'RA' && tipo !== 'A'"
+  [alertType]="'warning'"
+  [i]="1"
+  [absolute]="true"
+  [closeAlerButton]="true"
+  [message]="'El periodo está siendo revisado. Le notificaremos tan pronto finalice el proceso.'"
+></app-alert-message>

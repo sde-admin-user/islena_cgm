@@ -1,0 +1,84 @@
+/* Header styles you specified you liked */
+ion-header {
+  ion-toolbar {
+    --background: #202124;
+    color: #fff;
+    ion-icon {
+      color: #fff;
+    }
+  }
+}
+
+/* Enhanced content styles */
+.content-container {
+  padding: 16px;
+  background-color: #ffffff;
+}
+
+.title-section {
+  margin-bottom: 24px;
+}
+
+h1 {
+  margin-bottom: 10px;
+  font-size: 24px;
+  font-weight: 600;
+  color: #333333;
+}
+
+h3 {
+  color: #939fab;
+  font-size: 18px;
+  font-weight: 400;
+  margin-top: 0;
+}
+
+.form-container {
+  background-color: #f9f9f9;
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.instruction-text {
+  margin-bottom: 1.5rem;
+  margin-top: 0.5rem;
+  color: #555555;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.custom-item {
+  //  --background: #ffffff;
+  // --border-color: #e0e0e0;
+  // --border-radius: 8px;
+  // --border-width: 1px;
+  margin-bottom: 12px;
+  //box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+}
+
+.custom-select {
+  --placeholder-color: #aaaaaa;
+  font-size: 16px;
+}
+
+.custom-input {
+  --placeholder-color: #aaaaaa;
+  font-size: 16px;
+}
+
+/* Footer button style you specified you liked */
+ion-button {
+  --background: #202124;
+  --border-radius: 8px;
+  --box-shadow: 0 4px 8px rgba(250, 176, 34, 0.3);
+  font-weight: 600;
+  text-transform: none;
+  height: 48px;
+}
+
+ion-thumbnail {
+  height: 4rem;
+  width: 4rem;
+}

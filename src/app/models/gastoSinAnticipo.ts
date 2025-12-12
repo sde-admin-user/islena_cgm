@@ -14,8 +14,11 @@ export class GastoSinAnticipo {
     public centrO_COSTOS: string,
     public cuentA_CONTABLE: string,
     public moneda: string,
+    public comprobantE_PAGO:string,
     public referencia: string,
     public proveedor: string,
+    public emisor: string,
+    public numero: string,
     public justificacion: string,
     public descripcion: string,
     public adjunto: string,
@@ -28,6 +31,11 @@ export class GastoSinAnticipo {
     public metodO_DE_PAGO: string,
     public iD_TIPO_LIMITE: string,
     public iD_TIPO_FACTURA : string,
-    public iD_CATEGORIA_LIMITE : string
+    public iD_CATEGORIA_LIMITE : string,
+    public porcentajE_DESCUENTO: number,
+    public montO_DESCUENTO: number,
+    public porcentajE_IMPUESTO_SERVICIO: number,
+    public montO_IMPUESTO_SERVICIO: number,
+    public total: number
   ) {}
 }

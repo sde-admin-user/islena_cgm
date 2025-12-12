@@ -55,7 +55,7 @@ export class AppComponent implements OnInit {
   ngOnInit() {
     if (!this.platform.is('mobileweb')) {
       StatusBar.setOverlaysWebView({ overlay: false });
-      StatusBar.setBackgroundColor({ color: '#fab022' });
+      StatusBar.setBackgroundColor({ color: '#202124' });
     }
   }
   menuAction(url) {

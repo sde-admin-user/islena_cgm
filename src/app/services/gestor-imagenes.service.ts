@@ -7,6 +7,7 @@ import { LoadingController, Platform, ToastController, ModalController, AlertCon
 import { Camera, CameraResultType, CameraSource, Photo } from '@capacitor/camera';
 import { UsuariosService } from './usuarios.service';
 import { AdjuntosProcesosService } from './adjuntos-procesos.service';
+import { ServicioCompartidoService } from './servicio-compartido.service';
 // npm i @capacitor/camera --save --dev
 // npm install @capacitor/filesystem --save --dev
 let IMAGE_DIR = null;
@@ -35,10 +36,17 @@ imageURL =  "https://dev-coding.com/FUTPLAY_APIS_HOST/PerfilUsuarioUploads/Nelso
     public alertCtrl: AlertController,
     public actionSheetCtrl: ActionSheetController,
     public usuariosService:UsuariosService,
-    public ajuntosProcesosService:AdjuntosProcesosService
+    public ajuntosProcesosService:AdjuntosProcesosService,
+    public servicioCompartidoService: ServicioCompartidoService
   ) { }
 
 
+  resetMedia() {
+    this.newElement = false;
+    this.images = [];
+    this.imagenes = [];
+    this.files = [];
+  }
 
 
   cerrarModal(valor){
@@ -47,96 +55,99 @@ imageURL =  "https://dev-coding.com/FUTPLAY_APIS_HOST/PerfilUsuarioUploads/Nelso
     });
   }
 
-  async alertaCamara() {
+ 
 
-    return await this.seleccionarArchivo();
-    const normalBtns: ActionSheetButton[] = [
-      {
-        text: 'Cámara',
-        icon: 'camera-outline',
-        handler: async () => {
-          await this.selectImage('camera', 'camera', false);
-        }
-      },
-      {
-        text: 'Galería',
-        icon: 'images-outline',
-        handler: async () => {
-          await this.selectImage('photos', 'photos', false);
-        }
-      },
-      {
-        text: 'Subir Archivo',
-        icon: 'document-outline',
-        handler: async () => {
-          // Wait for the file selection to complete before proceeding
-          await this.seleccionarArchivo();
-        }
-      },
-      {
-        text: 'Cancelar',
-        icon: 'close-outline',
-        role: 'cancel'
-      }
-    ];
-
-    const actionSheet = await this.actionSheetCtrl.create({
-      header: 'OPCIONES',
-      cssClass: 'left-align-buttons',
-      buttons: normalBtns,
-      mode: 'ios'
-    });
-
-    await actionSheet.present();
-    const { data } = await actionSheet.onDidDismiss();
-  }
-  async seleccionarArchivo(): Promise<string | null> {
+  async seleccionarArchivo(
+    fechaInicio,
+    fechaFin
+  ): Promise<{
+    NumeroConsecutivo: string | null;
+    Emisor: string | null;
+    Numero: string | null;
+    Nombre: string | null;
+    TotalVenta: string | null;
+    TotalImpuesto: string | null;
+    MontoDescuento: string | null;
+    TotalOtrosCargos: string | null;
+    FechaEmision:string | null;
+  } | null> {
     return new Promise((resolve) => {
-      const input = document.createElement('input');
-      input.type = 'file';
-      input.accept = 'image/*,application/pdf,application/xml,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel';
+      const input = document.createElement("input");
+      input.type = "file";
+      input.accept =
+        "image/*,application/pdf,application/xml,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel";
       input.multiple = true;
 
       input.onchange = async (event: Event) => {
         const target = event.target as HTMLInputElement;
-        let numeroConsecutivo: string | null = null;
+        let extractedData: {
+          NumeroConsecutivo: string | null;
+          Emisor: string | null;
+          Numero: string | null;
+          Nombre: string | null;
+          TotalVenta: string | null;
+          TotalImpuesto: string | null;
+          MontoDescuento: string | null;
+          TotalOtrosCargos: string | null;
+             FechaEmision:string | null;
+        } | null = null;
+        // && this.servicioCompartidoService.validarFecha(extractedData.FechaEmision)
 
-        if (target.files && target.files.length > 0) {
-          console.log('Archivos seleccionados:', target.files);
+        if (target.files && target.files.length > 0 ) {
+          console.log("Archivos seleccionados:", target.files,'extractedData', extractedData);
 
           // Filtrar archivos válidos
-          const validFiles = Array.from(target.files).filter(file => {
+          const validFiles = Array.from(target.files).filter((file) => {
             const esValido = this.esArchivoValido(file);
             if (!esValido) {
-              console.warn('Archivo no válido:', file.name, 'Tipo:', file.type);
+              console.warn("Archivo no válido:", file.name, "Tipo:", file.type);
             }
             return esValido;
           });
 
           if (validFiles.length > 0) {
             for (const file of validFiles) {
-              console.log('Procesando archivo:', file.name);
-              await this.procesarArchivo(file);
+              console.log("Procesando archivo:", file.name);
 
-              // Manejo de XML para extraer el Número Consecutivo
-              if (file.type === 'application/xml' || file.name.endsWith('.xml')) {
-                numeroConsecutivo = await this.extraerNumeroConsecutivo(file);
+
+              // Manejo de XML para extraer valores
+              if (file.type === "application/xml" || file.name.endsWith(".xml")) {
+                const validateExtractedData = await this.extraerNumeroConsecutivo(file);
+                   console.log('extractedData', extractedData);
+                   if(this.servicioCompartidoService.validarFecha(validateExtractedData.FechaEmision,fechaInicio,fechaFin)){
+                      await this.procesarArchivo(file);
+                      extractedData = validateExtractedData;
+                   }
+              }else {
+                  await this.procesarArchivo(file);
               }
             }
           } else {
-            console.error('No se seleccionaron archivos válidos.');
+            console.error("No se seleccionaron archivos válidos.");
           }
         }
-        resolve(numeroConsecutivo);
+
+        resolve(extractedData);
       };
 
       input.click();
     });
   }
 
-  async extraerNumeroConsecutivo(file: File): Promise<string | null> {
+  async extraerDatosXML(file: File): Promise<{
+    NumeroConsecutivo: string | null;
+    Emisor: string | null;
+    Numero: string | null;
+    Nombre: string | null;
+    TotalVenta: string | null;
+    TotalImpuesto: string | null;
+    MontoDescuento: string | null;
+    TotalOtrosCargos: string | null;
+       FechaEmision:string | null;
+  } | null> {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
+
       reader.onload = () => {
         try {
           const parser = new DOMParser();
@@ -148,50 +159,96 @@ imageURL =  "https://dev-coding.com/FUTPLAY_APIS_HOST/PerfilUsuarioUploads/Nelso
             return resolve(null);
           }
 
-          const consecutivoNode = xmlDoc.querySelector("NumeroConsecutivo");
-          resolve(consecutivoNode ? consecutivoNode.textContent : null);
+          // Extraer valores del XML
+          const extractValue = (tag: string) => xmlDoc.querySelector(tag)?.textContent || null;
+
+          const data = {
+            NumeroConsecutivo: extractValue("NumeroConsecutivo"),
+            Emisor: extractValue("Emisor"),
+            Numero: extractValue("Numero"),
+            Nombre: extractValue("Nombre"),
+            TotalVenta: extractValue("TotalVenta"),
+            TotalImpuesto: extractValue("TotalImpuesto"),
+            MontoDescuento: extractValue("MontoDescuento"),
+            TotalOtrosCargos: extractValue("TotalOtrosCargos"),
+            FechaEmision: extractValue("FechaEmision"),
+
+          };
+
+          resolve(data);
         } catch (error) {
           console.error("Error al procesar el XML:", error);
           resolve(null);
         }
       };
+
       reader.onerror = () => {
         console.error("Error al leer el archivo XML.");
         resolve(null);
       };
+
+      reader.readAsText(file);
+    });
+  }
+  async extraerNumeroConsecutivo(file: File): Promise<{
+    NumeroConsecutivo: string | null;
+    Emisor: string | null;
+    Numero: string | null;
+    Nombre: string | null;
+    TotalVenta: string | null;
+    TotalImpuesto: string | null;
+    MontoDescuento: string | null;
+    TotalOtrosCargos: string | null;
+      FechaEmision:string | null;
+  } | null> {
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+
+      reader.onload = () => {
+        try {
+          const parser = new DOMParser();
+          const xmlDoc = parser.parseFromString(reader.result as string, "application/xml");
+
+          // Validación de errores en el XML
+          if (xmlDoc.getElementsByTagName("parsererror").length > 0) {
+            console.error("Error al parsear el XML:", reader.result);
+            return resolve(null);
+          }
+
+          // Función para extraer valores de nodos XML
+          const extractValue = (tag: string) => xmlDoc.querySelector(tag)?.textContent || null;
+
+          // Construcción del objeto con los valores extraídos
+          const data = {
+            NumeroConsecutivo: extractValue("NumeroConsecutivo"),
+            Emisor: extractValue("Emisor"),
+            Numero: extractValue("Numero"),
+            Nombre: extractValue("Nombre"),
+            TotalVenta: extractValue("TotalVenta"),
+            TotalImpuesto: extractValue("TotalImpuesto"),
+            MontoDescuento: extractValue("MontoDescuento"),
+            TotalOtrosCargos: extractValue("TotalOtrosCargos"),
+             FechaEmision: extractValue("FechaEmision"),
+          };
+
+          resolve(data);
+        } catch (error) {
+          console.error("Error al procesar el XML:", error);
+          resolve(null);
+        }
+      };
+
+      reader.onerror = () => {
+        console.error("Error al leer el archivo XML.");
+        resolve(null);
+      };
+
       reader.readAsText(file);
     });
   }
 
-  async seleccionarArchivo222(): Promise<void> {
-    return new Promise((resolve, reject) => {
-      const input = document.createElement('input');
-      input.type = 'file';
-      input.accept = 'image/*,application/pdf,application/xml,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel';
-      input.multiple = true; // Allow multiple file selection
 
-      input.onchange = async (event: Event) => {
-        const target = event.target as HTMLInputElement;
-        if (target.files && target.files.length > 0) {
-          // Filter valid files based on type
-          const validFiles = Array.from(target.files).filter(file => this.esArchivoValido(file));
 
-          if (validFiles.length > 0) {
-            for (let i = 0; i < validFiles.length; i++) {
-              const file = validFiles[i];
-              console.log('Archivo seleccionado:', file);
-              await this.procesarArchivo(file); // Process each file
-            }
-          } else {
-            console.log('No se seleccionaron archivos válidos.');
-          }
-        }
-        resolve(); // Resolve the promise once file processing is done
-      };
-
-      input.click(); // Open file selection dialog
-    });
-  }
   esArchivoValido(file: File): boolean {
     const validTypes = [
       'image/',
@@ -210,11 +267,7 @@ imageURL =  "https://dev-coding.com/FUTPLAY_APIS_HOST/PerfilUsuarioUploads/Nelso
     return validTypes.some(type => file.type.startsWith(type));
   }
 
-  // Validate if the file has a valid type
-  esArchivoValido22(file: File): boolean {
-    const validTypes = ['image/', 'application/pdf', 'application/xml', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/vnd.ms-excel'];
-    return validTypes.some(type => file.type.startsWith(type)); // Check if the file type matches any valid type
-  }
+
 
   // Process valid files (images and other files)
   async procesarArchivo(file: File) {

@@ -1,7 +1,9 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { ModalController } from '@ionic/angular';
+import { AlertasService } from 'src/app/services/alertas.service';
 import { ComentariosProcesosService } from 'src/app/services/comentarios-procesos.service';
 import { UsuariosService } from 'src/app/services/usuarios.service';
+import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'app-comentarios',
@@ -11,6 +13,7 @@ import { UsuariosService } from 'src/app/services/usuarios.service';
 export class ComentariosPage implements OnInit {
   @Input() id;
   @Input() proceso;
+  @Input() estado;
   comentarios: any[] = [];
   agregarComentario = false;
   comentario = {
@@ -24,7 +27,8 @@ export class ComentariosPage implements OnInit {
   constructor(
     public modalCtrl: ModalController,
     public comentatiosProcesosService: ComentariosProcesosService,
-    public usuariosService: UsuariosService
+    public usuariosService: UsuariosService,
+    public alertasSerice: AlertasService
   ) {}
 
   ngOnInit() {
@@ -48,6 +52,13 @@ export class ComentariosPage implements OnInit {
   }
 
   postComentario() {
+    if (!this.comentario.comentario) {
+      this.alertasSerice.message(
+        environment.appName,
+        'Debes de agregar un comentario para continuar!'
+      );
+      return;
+    }
     console.log(this.comentario, 'this.comentario');
     this.comentatiosProcesosService
       .syncPostComentarioProcesoToPromise(this.comentario)

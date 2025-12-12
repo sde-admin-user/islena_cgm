@@ -3,32 +3,33 @@
     <ion-title>Anticipos Disponibles</ion-title>
   </ion-toolbar>
 </ion-header>
- 
+
   <ion-content>
-    <ion-grid   *ngIf="anticiposService.vistaAnticipos.length == 0;" >
-      <ion-row >
-      <ion-col size="12">
-        <ion-list>
-          <ion-item lines="none">
-
-            <ion-grid>
-              <ion-row>
-              
-                <ion-col size="12" class="ion-text-center">
-                  <strong class="ion-text-capitalize">No hay datos que mostrar</strong>
-                </ion-col>
-
-              </ion-row>
-            </ion-grid>
-
-          </ion-item>
-        </ion-list>
-      </ion-col>
-    </ion-row>
-
-
-    </ion-grid>
-
+    <div class="empty-container" *ngIf="anticiposService.vistaAnticipos.length == 0">
+      <div class="row">
+        <div class="col-12">
+          <div class="message-card">
+            <div class="message-content">
+              <!-- Document/Money icon -->
+              <div class="icon-container">
+                <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 512 512" fill="none" stroke="#6b7280" stroke-width="32" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M384 80H128c-26 0-43 14-48 40L48 272v112a48 48 0 0048 48h320a48 48 0 0048-48V272l-32-152c-5-27-23-40-48-40z"/>
+                  <path d="M48 272h144"/>
+                  <path d="M320 272h144"/>
+                  <path d="M192 272a64 64 0 00128 0"/>
+                </svg>
+              </div>
+              <strong class="no-data-text">No hay datos que mostrar</strong>
+            </div>
+          </div>
+        </div>
+        <div class="col-12">
+          <button (click)="solicitudes()" class="request-button">
+            Solicitar Anticipo
+          </button>
+        </div>
+      </div>
+    </div>
     <ion-list *ngIf="anticiposService.vistaAnticipos.length > 0">
       <ion-item detail (click)="retornarAnticipo(anticipo)"  *ngFor="let anticipo of anticiposService.vistaAnticipos ">
         <ion-grid >
@@ -44,8 +45,7 @@
             </ion-col>
           </ion-row>
         </ion-grid>
-   
+
       </ion-item>
     </ion-list>
   </ion-content>
-  

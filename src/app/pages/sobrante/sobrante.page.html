@@ -1,0 +1,101 @@
+<ion-header mode="ios" class="ion-no-border">
+  <ion-toolbar mode="md">
+    <ion-button slot="start" (click)="regresar()" fill="clear">
+      <ion-icon class="custom-icon" name="arrow-back-outline"></ion-icon>
+    </ion-button>
+    <ion-title>Formulario Sobrante</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content *ngIf="servicioCompartidoService.anticipo">
+  <ion-grid>
+    <ion-row>
+      <ion-col size="12">
+        <div class="page-header">
+          <h1>Devolución de Sobrante</h1>
+          <h3>Especifica el método para liquidar el monto restante del anticipo</h3>
+        </div>
+      </ion-col>
+
+      <ion-col size="12">
+        <form
+          *ngIf="servicioCompartidoService.anticipo.restante > 0"
+          #fLiquidaciones="ngForm"
+        >
+          <ion-card class="info-card">
+            <ion-card-content>
+              <p>
+                Para completar la liquidación de gastos, es necesario gestionar el sobrante del anticipo por un monto de
+                <strong
+                  *ngIf="servicioCompartidoService.anticipo && servicioCompartidoService.anticipo"
+                >
+                  {{ servicioCompartidoService.anticipo.restante | colones: 2 : '.' : ',' : servicioCompartidoService.anticipo?.moneda || '¢' }}
+                </strong>.
+                Por favor, completa el formulario y haz clic en el botón <strong>"Liquidar"</strong>.
+              </p>
+
+            </ion-card-content>
+          </ion-card>
+
+          <ion-card class="form-card">
+            <ion-card-content>
+              <ion-item lines="full">
+                <ion-label>Método de devolución</ion-label>
+                <ion-select
+                (ionChange)="onChange()"
+                  name="metodO_DEVOLUCION"
+                  [(ngModel)]="sobrante.metodO_DEVOLUCION"
+                  placeholder="Seleccionar"
+                  class="select-full-width"
+                >
+                  <ion-select-option
+                    *ngFor="let metodo of metodoDevolucion"
+                    [value]="metodo.id"
+                  >
+                    {{ metodo.valor }}
+                  </ion-select-option>
+                </ion-select>
+              </ion-item>
+
+              <ion-item *ngIf="sobrante.metodO_DEVOLUCION === 'S'" lines="full">
+                <ion-label>Teléfono</ion-label>
+                <ion-input
+                  name="telefono"
+                  type="text"
+                  [(ngModel)]="sobrante.telefono"
+                ></ion-input>
+              </ion-item>
+
+              <ion-item
+                *ngIf="sobrante.metodO_DEVOLUCION === 'T' || sobrante.metodO_DEVOLUCION === 'D'"
+                lines="full"
+              >
+                <ion-label>Cuenta</ion-label>
+                <ion-input
+                  name="cuenta"
+                  type="text"
+                  [(ngModel)]="sobrante.cuenta"
+                ></ion-input>
+              </ion-item>
+
+              <div class="note-container">
+                <ion-note color="medium">
+                  <ion-icon name="information-circle-outline"></ion-icon>
+                  Para continuar con la liquidación del anticipo, debes
+                  especificar el método de devolución del sobrante.
+                </ion-note>
+              </div>
+            </ion-card-content>
+          </ion-card>
+        </form>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+</ion-content>
+<ion-footer class="ion-no-border">
+  <ion-toolbar>
+    <ion-button (click)="liquidarGastos()" mode="ios" class="ion-margin" expand="block">
+      Liquidar Gastos
+    </ion-button>
+  </ion-toolbar>
+</ion-footer>

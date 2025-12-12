@@ -1,0 +1,31 @@
+<div>
+  <div class="header">
+    <div class="logo">
+        <span class="logo-icon">
+          <i>
+            <img
+
+              src="assets/google_icons/bar_chart_24dp_5F6368_FILL0_wght400_GRAD0_opsz24.svg"
+              class="icon"
+            />
+          </i>
+        </span>
+        <span class="logo-text">{{title}}</span>
+    </div>
+    <div class="dropdown" *ngIf="showYear">
+        <button class="dropdown-toggle">
+          Año {{year}}
+          <span class="dropdown-icon">
+            <i>
+              <img
+
+                src="assets/google_icons/arrow_drop_down_24dp_FILL0_wght400_GRAD0_opsz24.svg"
+                class="icon"
+              />
+            </i>
+          </span>
+        </button>
+    </div>
+</div>
+  <canvas class="line"></canvas>
+</div>

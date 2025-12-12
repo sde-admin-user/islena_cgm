@@ -6,7 +6,11 @@ import { AlertasService } from 'src/app/services/alertas.service';
 import { GastosSinAnticipoService } from 'src/app/services/gastos-sin-anticipo.service';
 import { ControlGastosService } from 'src/app/services/control-gastos.service';
 import { GestorImagenesService } from 'src/app/services/gestor-imagenes.service';
-import { ModalController, PopoverController } from '@ionic/angular';
+import {
+  AlertController,
+  ModalController,
+  PopoverController,
+} from '@ionic/angular';
 import { TiposGastosService } from 'src/app/services/tipos-gastos.service';
 import { UsuariosService } from 'src/app/services/usuarios.service';
 import { CompaniasService } from 'src/app/services/companias.service';
@@ -23,6 +27,7 @@ import { TiposDeGastosTarjetasService } from 'src/app/services/tipos-de-gastos-t
 import { ComentariosProcesosService } from 'src/app/services/comentarios-procesos.service';
 import { ComentariosPage } from '../comentarios/comentarios.page';
 import { HorarioTarjetasService } from 'src/app/services/horario-tarjetas.service';
+import { ServicioCompartidoService } from 'src/app/services/servicio-compartido.service';
 
 @Component({
   selector: 'app-editar-gasto-sin-anticipo',
@@ -43,19 +48,15 @@ export class EditarGastoSinAnticipoPage {
   limiteGeneral = 0;
   porcentajeTolerancia = 0;
 
-  limitesGenerales = [];
-  limitesPorUsuario = [];
-  limitesMultiples: any[] = [];
-
-  tiempo: '';
+  tiempo: any = null;
   centrosDeCostos: any[] = [];
   mostrarCentros = false;
   proveedor: any = null;
 
   adjuntos: any[] = [];
   tarjetas: any[] = [];
-  tabActual = 'G'; // G / C
- 
+  listaDeLimites: any[] = [];
+  estado = null;
   constructor(
     public alertasService: AlertasService,
     public gastosSinAnticiposService: GastosSinAnticipoService,
@@ -77,12 +78,87 @@ export class EditarGastoSinAnticipoPage {
     public tarjetasService: TarjetasService,
     public tiposGastosTarjetasService: TiposDeGastosTarjetasService,
     public comentatiosProcesosService: ComentariosProcesosService,
-    public horariosTarjetasService: HorarioTarjetasService
+    public horariosTarjetasService: HorarioTarjetasService,
+    public servicioCompartidoService: ServicioCompartidoService,
+    public alertCtrl: AlertController
   ) {}
+  async presentImpuestoAlert() {
+    if (!this.tiposGastosService.tipo) {
+      this.usuariosService.presentAlert(
+        environment.appName,
+        'Debes seleccionar un tipo de gasto primero'
+      );
+      return;
+    }
+    if (!this.nuevoGasto.monto) {
+      this.usuariosService.presentAlert(
+        environment.appName,
+        'Debes de agregar el monto primero'
+      );
+      return;
+    }
+    const alert = await this.alertCtrl.create({
+      header: 'Impuesto de venta',
+      //  porcentaje de impuesto o
+      subHeader: 'Agrega el monto de impuesto',
+      inputs: [
+        // {
+        //   name: 'porcentaje',
+        //   type: 'number',
+        //   placeholder: 'Porcentaje de impuesto (%)',
+        //   min: 0,
+        //   max: 100
+        // },
+        {
+          name: 'monto',
+          type: 'number',
+          placeholder: 'Monto fijo de impuesto',
+          min: 0,
+        },
+      ],
+      buttons: [
+        {
+          text: 'Cancelar',
+          role: 'cancel',
+          cssClass: 'secondary',
+        },
+        {
+          text: 'Aceptar',
+          handler: (data) => {
+            if (data.porcentaje > 0) {
+              this.nuevoGasto.porcentajeiva = data.porcentaje;
+            }
+            if (data.monto > 0) {
+              this.nuevoGasto.montoiva = data.monto;
+            }
+            console.log('Porcentaje:', data.porcentaje);
+            this.calcularMonto();
+          },
+        },
+      ],
+    });
 
+    await alert.present();
+  }
+  getImpuestoDisplay(): string {
+    const porcentaje = this.nuevoGasto?.porcentajeiva;
+    const monto: any = this.nuevoGasto?.montoiva;
+    const moneda =
+      this.servicioCompartidoService.periodoActual.moneda === 'C' ? '₡' : '$';
+
+    const porcentajeTexto = porcentaje ? `${porcentaje}%` : '';
+    const montoTexto = monto ? `${moneda}${parseFloat(monto).toFixed(2)}` : '';
+
+    if (!porcentaje && !monto) {
+      return '0.00';
+    }
+
+    return [porcentajeTexto, montoTexto].filter(Boolean).join(' + ');
+  }
   async ionViewWillEnter() {
     console.log('this.nuevoGasto', this.nuevoGasto);
-
+    this.listaDeLimites = [];
+    this.tiempo = null;
     const gastos = this.cuentasGastosService.cuentasGastos;
     const i = gastos.findIndex(
       (gasto) => gasto.cuentA_ID === this.nuevoGasto.iD_CUENTA_GASTO
@@ -97,9 +173,11 @@ export class EditarGastoSinAnticipoPage {
         'El gasto ha sido rechazado. Consulta los comentarios para más información.'
       );
     }
-if(this.nuevoGasto.metodO_DE_PAGO === 'T'){
-  this.cargarTarjetas();
-}
+    if (this.nuevoGasto.metodO_DE_PAGO === 'T') {
+      this.cargarTarjetas();
+    }
+        this.estado = this.nuevoGasto.estado;
+    this.cargarListaDeLimites();
     await this.cargarAdjuntos();
     this.cargarComentarios();
     await this.cargarSucursales();
@@ -115,15 +193,32 @@ if(this.nuevoGasto.metodO_DE_PAGO === 'T'){
     this.adjuntos = adjuntos;
   }
   async actualziarGasto() {
+    if (
+      !this.nuevoGasto.referencia ||
+      !this.nuevoGasto.monto ||
+      !this.nuevoGasto.proveedor ||
+      !this.nuevoGasto.descripcion ||
+      !this.nuevoGasto.centrO_COSTOS
+    ) {
+      return this.usuariosService.presentAlert(
+        environment.appName,
+        'Todos los campos son requeridos!..'
+      );
+    }
+    if (
+      this.nuevoGasto.referencia.length < 20 ||
+      this.nuevoGasto.referencia.length > 20
+    ) {
+      return this.usuariosService.presentAlert(
+        environment.appName,
+        'El número de factura ingresado es demasiado corto. Debe contener 20 dígitos.'
+      );
+    }
     if (Number(this.nuevoGasto.monto) <= 0) {
       return this.alertasService.message(
         environment.appName,
         'Lo sentimos el monto debe ser mayor a 0'
       );
-    }
-
-    if (this.nuevoGasto.estado !== 'I') {
-      this.nuevoGasto.estado = 'P';
     }
 
     this.alertasService.presentaLoading('Guardando cambios...');
@@ -137,7 +232,7 @@ if(this.nuevoGasto.metodO_DE_PAGO === 'T'){
     await this.gastosSinAnticiposService.syncPutGastoSinAnticipoToPromise(
       this.nuevoGasto
     );
-    this.regresar();
+    this.modalCtrl.dismiss(true);
     this.alertasService.loadingDissmiss();
     this.alertasService.message(environment.appName, 'Gasto Actualizado!.');
   }
@@ -197,7 +292,7 @@ if(this.nuevoGasto.metodO_DE_PAGO === 'T'){
   }
 
   async cargarCentrosDeCosto() {
-    if (!this.gastosSinAnticiposService.periodo.iD_SUCURSAL) {
+    if (!this.servicioCompartidoService.periodoActual.iD_SUCURSAL) {
       return;
     }
     this.centrosDeCostos = [];
@@ -205,7 +300,7 @@ if(this.nuevoGasto.metodO_DE_PAGO === 'T'){
     centrosCostosSucursales =
       await this.usuariosCentroCostosService.syncGetCentrosDeCostoToPromise(
         'S',
-        this.gastosSinAnticiposService.periodo.iD_SUCURSAL
+        this.servicioCompartidoService.periodoActual.iD_SUCURSAL
       );
     this.centrosDeCostos = this.centrosDeCostos.concat(
       centrosCostosSucursales,
@@ -242,8 +337,21 @@ if(this.nuevoGasto.metodO_DE_PAGO === 'T'){
       ($event.detail.value * 100) / this.nuevoGasto.monto;
   }
   adjuntarImagen() {
+    if (
+      (this.nuevoGasto.iD_TIPO_FACTURA === 'G' && this.adjuntos.length === 3) ||
+      (this.nuevoGasto.iD_TIPO_FACTURA === 'S' && this.adjuntos.length === 1)
+    ) {
+      this.alertasService.message(
+        environment.appName,
+        'Todos los archivos adjuntos han sido completados.'
+      );
+      return;
+    }
     this.gestorArchivosService
-      .seleccionarArchivo()
+      .seleccionarArchivo(
+        this.servicioCompartidoService.periodoActual.fechA_INICIAL,
+        this.servicioCompartidoService.periodoActual.fechA_FINAL
+      )
       .then(async (numeroConsecutivo) => {
         this.changeDetector.detectChanges();
         await this.gestorArchivosService.enviarArchivos(
@@ -254,16 +362,70 @@ if(this.nuevoGasto.metodO_DE_PAGO === 'T'){
       });
   }
 
+async cargarListaDeLimites() {
+  this.listaDeLimites = [];
+
+  const limites = await this.limitesService.syncGetLimiteCuentasGastosByIdGastoToPromise(
+    this.tiposGastosService.tipo.gasto
+  );
+
+  if (!limites || limites.length === 0) {
+    return;
+  }
+
+  // Get current day of week (0 = Sunday, 1 = Monday, etc.)
+  const currentDay = new Date().getDay();
+  const dayMap = {
+    0: 'D', // Sunday
+    1: 'L', // Monday
+    2: 'M', // Tuesday
+    3: 'X', // Wednesday
+    4: 'J', // Thursday
+    5: 'V', // Friday
+    6: 'S'  // Saturday
+  };
+  const currentDayCode = dayMap[currentDay];
+
+  // Filter by user/department/provider AND by day
+  this.listaDeLimites = limites.filter((limite) => {
+    // Check if the record matches user/department/provider criteria
+    const matchesCriteria =
+      (limite.iD_DEPARTAMENTO && limite.iD_DEPARTAMENTO === this.usuariosService.usuario.iD_DEPARTAMENTO && limite.iD_TIPO_LIMITE ==='T') ||
+      (limite.iD_PROVEEDOR && limite.iD_PROVEEDOR === this.nuevoGasto.iD_PROVEEDOR && limite.iD_TIPO_LIMITE ==='T') ||
+      (limite.iD_USUARIO && limite.iD_USUARIO === this.usuariosService.usuario.id && limite.iD_TIPO_LIMITE ==='T');
+
+    if (!matchesCriteria) return false;
+
+    // Check day filter
+    const dia = limite.dia;
+    if (dia === 'T') return true; // Todos los días - always valid
+
+    if (dia === 'F') {
+      // Lunes - Viernes (Monday - Friday: 1-5)
+      return currentDay >= 1 && currentDay <= 5;
+    }
+
+    // Specific day check
+    return dia === currentDayCode;
+  });
+
+  console.log('this.listaDeLimites ', this.listaDeLimites);
+
+  this.tiempo = this.listaDeLimites.find(
+    (f) => f.id === this.nuevoGasto.iD_TIPO_LIMITE
+  );
+
+  if (this.tiempo) {
+    this.limiteGeneral = this.tiempo.montO_DIARIO;
+    this.porcentajeTolerancia = this.tiempo.porcentajE_TOLERANCIA;
+  }
+}
+
   calcularMonto() {
     if (!this.tiposGastosService.tipo) {
       return;
     }
-    if (!this.nuevoGasto.porcentajeiva) {
-      this.nuevoGasto.porcentajeiva = 0;
-    }
-    if (!this.nuevoGasto.montoiva) {
-      this.nuevoGasto.montoiva = 0;
-    }
+
     // Solo aplicamos el límite si limiteGeneral > 0
     if (this.limiteGeneral > 0) {
       const limiteAjustado =
@@ -273,11 +435,16 @@ if(this.nuevoGasto.metodO_DE_PAGO === 'T'){
             ? this.porcentajeTolerancia / 100
             : 0));
 
-      if (this.nuevoGasto.monto > limiteAjustado) {
+      const monto = Number(this.nuevoGasto.monto);
+
+      if (monto > limiteAjustado) {
         setTimeout(() => {
           this.nuevoGasto.monto = 0;
+          this.nuevoGasto.montO_DESCUENTO = 0;
+          this.nuevoGasto.montO_IMPUESTO_SERVICIO = 0;
           this.nuevoGasto.porcentajeiva = 0;
           this.nuevoGasto.montoiva = 0;
+          this.nuevoGasto.total = 0;
         }, 100);
 
         this.alertasService.message(
@@ -287,17 +454,22 @@ if(this.nuevoGasto.metodO_DE_PAGO === 'T'){
         return;
       }
     }
+
+    const monto = Number(this.nuevoGasto.monto);
+    const iva = Number(this.nuevoGasto.montoiva);
+    const descuento = Number(this.nuevoGasto.montO_DESCUENTO);
+    const impuestoServicio = Number(this.nuevoGasto.montO_IMPUESTO_SERVICIO);
+
+    this.nuevoGasto.total = monto + iva - descuento + impuestoServicio;
   }
 
-  limitesUsuario($event) {
-    const limite = $event.detail.value;
-    this.limiteGeneral = limite.montO_LIMITE;
-    this.porcentajeTolerancia = limite.porcentajE_TOLERANCIA;
-  }
   limiteMultiple($event) {
     const limite = $event.detail.value;
-    this.limiteGeneral = limite.montO_LIMITE;
+    console.log('limite', limite);
+    this.nuevoGasto.iD_TIPO_LIMITE = limite.id;
+    this.limiteGeneral = limite.montO_DIARIO;
     this.porcentajeTolerancia = limite.porcentajE_TOLERANCIA;
+    this.calcularMonto();
   }
   async proveedorSeleccionado(event: any) {
     const proveedor = event.detail.value; // Extract the selected provider object
@@ -350,10 +522,6 @@ if(this.nuevoGasto.metodO_DE_PAGO === 'T'){
     console.log('comentarios', comentarios);
   }
 
-  openTab(tab) {
-    this.tabActual = tab;
-  }
-
   async eliminarAdjunto(index) {
     await this.adjuntosProcesosService.syncDeleteAdjuntoProcesoToPromise(
       this.adjuntos[index].id
@@ -381,22 +549,194 @@ if(this.nuevoGasto.metodO_DE_PAGO === 'T'){
       await this.tarjetasService.syncGetTarjetasByIdUsuarioToPromise(
         this.usuariosService.usuario.id
       );
-      for (const tarjeta of tarjetas) {
-        const tiposDeGastos = await this.tiposGastosTarjetasService.syncGetTiposDeGastosTarjetaToPromise(
+    for (const tarjeta of tarjetas) {
+      const tiposDeGastos =
+        await this.tiposGastosTarjetasService.syncGetTiposDeGastosTarjetaToPromise(
           tarjeta.id
         );
 
-        const find = tiposDeGastos.find(
-          (t) => t.iD_TIPO_GASTO === this.tiposGastosService.tipo.gasto
-        );
+      const find = tiposDeGastos.find(
+        (t) => t.iD_TIPO_GASTO === this.tiposGastosService.tipo.gasto
+      );
 
-        if (find && tarjeta.estado) {
-          const horarios =  await this.horariosTarjetasService.syncGetHorarioTarjetaToPromise(tarjeta.id);
-          console.log('horarios', horarios);
-          this.tarjetas.push(tarjeta);
-        }
+      if (find && tarjeta.estado) {
+        const horarios =
+          await this.horariosTarjetasService.syncGetHorarioTarjetaToPromise(
+            tarjeta.id
+          );
+        console.log('horarios', horarios);
+        this.tarjetas.push(tarjeta);
       }
-
+    }
   }
+    async agregarSubtotal() {
+  if (!this.tiposGastosService.tipo) {
+    this.usuariosService.presentAlert(
+      environment.appName,
+      'Primero selecciona un tipo de gasto'
+    );
+    return;
+  }
+  const alert = await this.alertCtrl.create({
+    header: 'Subtotal',
+    subHeader: 'Ingresa el monto del subtotal',
+    inputs: [
+      {
+        name: 'monto',
+        type: 'number',
+        placeholder: 'Monto',
+        min: 0,
+      },
+    ],
+    buttons: [
+      {
+        text: 'Cancelar',
+        role: 'cancel',
+        cssClass: 'secondary',
+      },
+      {
+        text: 'Aceptar',
+        handler: (data) => {
+          if (data.monto > 0) {
+            this.nuevoGasto.monto = data.monto;
+          }
+          this.calcularMonto();
+        },
+      },
+    ],
+  });
 
+  await alert.present();
+}
+
+async agregarMontoDescuento() {
+  if (!this.tiposGastosService.tipo) {
+    this.usuariosService.presentAlert(
+      environment.appName,
+      'Primero selecciona un tipo de gasto'
+    );
+    return;
+  }
+  const alert = await this.alertCtrl.create({
+    header: 'Descuento',
+    subHeader: 'Ingresa el monto del descuento',
+    inputs: [
+      {
+        name: 'monto',
+        type: 'number',
+        placeholder: 'Monto',
+        min: 0,
+      },
+    ],
+    buttons: [
+      {
+        text: 'Cancelar',
+        role: 'cancel',
+        cssClass: 'secondary',
+      },
+      {
+        text: 'Aceptar',
+        handler: (data) => {
+          if (data.monto > 0) {
+            this.nuevoGasto.montO_DESCUENTO = data.monto;
+          }
+          this.calcularMonto();
+        },
+      },
+    ],
+  });
+
+  await alert.present();
+}
+
+async agregarMontoImpuestoServicio() {
+  if (!this.tiposGastosService.tipo) {
+    this.usuariosService.presentAlert(
+      environment.appName,
+      'Primero selecciona un tipo de gasto'
+    );
+    return;
+  }
+  const alert = await this.alertCtrl.create({
+    header: 'Impuesto de servicio',
+    subHeader: 'Ingresa el monto del impuesto',
+    inputs: [
+      {
+        name: 'monto',
+        type: 'number',
+        placeholder: 'Monto',
+        min: 0,
+      },
+    ],
+    buttons: [
+      {
+        text: 'Cancelar',
+        role: 'cancel',
+        cssClass: 'secondary',
+      },
+      {
+        text: 'Aceptar',
+        handler: (data) => {
+          if (data.monto > 0) {
+            this.nuevoGasto.montO_IMPUESTO_SERVICIO = data.monto;
+          }
+          this.calcularMonto();
+        },
+      },
+    ],
+  });
+
+  await alert.present();
+}
+
+async agregarImpuesto() {
+  if (!this.tiposGastosService.tipo) {
+    this.usuariosService.presentAlert(
+      environment.appName,
+      'Primero selecciona un tipo de gasto'
+    );
+    return;
+  }
+  if (!this.nuevoGasto.monto) {
+    this.usuariosService.presentAlert(
+      environment.appName,
+      'Primero ingresa el monto'
+    );
+    return;
+  }
+  const alert = await this.alertCtrl.create({
+    header: 'Impuesto de venta',
+    subHeader: 'Ingresa el monto del impuesto',
+    inputs: [
+      {
+        name: 'monto',
+        type: 'number',
+        placeholder: 'Monto del impuesto',
+        min: 0,
+      },
+    ],
+    buttons: [
+      {
+        text: 'Cancelar',
+        role: 'cancel',
+        cssClass: 'secondary',
+      },
+      {
+        text: 'Aceptar',
+        handler: (data) => {
+          if (data.porcentaje > 0) {
+            this.nuevoGasto.porcentajeiva = data.porcentaje;
+          }
+          if (data.monto > 0) {
+            this.nuevoGasto.montoiva = data.monto;
+          }
+          console.log('Porcentaje:', data.porcentaje);
+          this.calcularMonto();
+        },
+      },
+    ],
+  });
+
+  await alert.present();
+}
 }

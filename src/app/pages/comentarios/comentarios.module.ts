@@ -8,6 +8,7 @@ import { ComentariosPageRoutingModule } from './comentarios-routing.module';
 
 import { ComentariosPage } from './comentarios.page';
 import { PipesModule } from 'src/app/pipes/pipes.module';
+import { ComponentModule } from 'src/app/components/component.module';
 
 @NgModule({
   imports: [
@@ -15,7 +16,8 @@ import { PipesModule } from 'src/app/pipes/pipes.module';
     FormsModule,
     IonicModule,
     ComentariosPageRoutingModule,
-    PipesModule
+    PipesModule,
+    ComponentModule
   ],
   declarations: [ComentariosPage]
 })

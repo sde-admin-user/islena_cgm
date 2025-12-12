@@ -1,0 +1,303 @@
+<ion-header mode="ios" class="ion-no-border">
+  <ion-toolbar mode="md">
+    <ion-button slot="start" (click)="regresar()" fill="clear">
+      <ion-icon size="large" name="close-outline"></ion-icon>
+    </ion-button>
+    <ion-title class="ion-text-center">Editar Gasto</ion-title>
+    <ion-button
+      slot="end"
+      (click)="actualziarGasto()"
+      fill="clear"
+      [disabled]="!tiposGastosService.tipo"
+    >
+      <ion-icon size="large" name="checkmark-outline"></ion-icon>
+    </ion-button>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content color="light">
+  <!-- Simple Status Text -->
+  <div class="status-text"    (click)="mostrarComentarios()">
+    
+  Lista de Comentarios
+  </div>
+
+  <!-- General Details Section -->
+  <div class="section">
+    <div class="section-header">
+      <h3 class="section-title">Detalles Generales</h3>
+      <p class="section-description">Información básica del gasto</p>
+    </div>
+
+    <div class="inputs-container">
+      <!-- Tipo de Gasto -->
+      <div class="input-row">
+        <label class="input-label">Tipo de Gasto</label>
+        <div class="input-field">
+          <span class="input-value"
+            >{{ tiposGastosService.tipo ? tiposGastosService.tipo.nombrE_GASTO :
+            'Seleccionar tipo de gasto' }}</span
+          >
+        </div>
+      </div>
+
+      <!-- Tipo Factura -->
+      <div class="input-row">
+        <label class="input-label">Tipo Factura</label>
+        <ion-select
+          name="tipoFactura"
+          [(ngModel)]="nuevoGasto.iD_TIPO_FACTURA"
+          placeholder="Seleccionar régimen"
+        >
+          <ion-select-option value="G">Régimen General</ion-select-option>
+          <ion-select-option value="S">Régimen Simplificado</ion-select-option>
+        </ion-select>
+      </div>
+
+      <!-- Fecha -->
+      <div class="input-row">
+        <label class="input-label">Fecha</label>
+        <div class="input-field">
+          <span class="input-value"
+            >{{ nuevoGasto.fecha ? (nuevoGasto.fecha | date:'dd/MM/yyyy') :
+            'Seleccionar fecha' }}</span
+          >
+        </div>
+      </div>
+
+      <!-- Estado -->
+      <div class="input-row">
+        <label class="input-label">Estado</label>
+        <ion-select
+          [disabled]="estado === 'RA' || estado === 'A'"
+          [ngClass]="{'custom-disabled-select': estado === 'RA' || estado === 'A'}"
+          name="estado"
+          [(ngModel)]="nuevoGasto.estado"
+          placeholder="Seleccionar estado"
+        >
+          <ion-select-option *ngIf="nuevoGasto.estado === 'A'" value="A">Aprobado</ion-select-option>
+          <ion-select-option value="I">Pendiente</ion-select-option>
+          <ion-select-option *ngIf="nuevoGasto.estado === 'R'" value="R">Rechazado</ion-select-option>
+          <ion-select-option value="RA">Enviar a aprobación</ion-select-option>
+        </ion-select>
+      </div>
+
+      <!-- Número de Factura -->
+      <div class="input-row">
+        <label class="input-label">Número de Factura</label>
+        <ion-input
+          name="referencia"
+          type="text"
+          [(ngModel)]="nuevoGasto.referencia"
+          placeholder="Ingresar número de factura"
+        ></ion-input>
+      </div>
+
+      <!-- Número de Comprobante -->
+      <div class="input-row">
+        <label class="input-label">Número de Autorizado</label>
+        <ion-input
+          name="comprobante"
+          type="text"
+          [(ngModel)]="nuevoGasto.comprobantE_PAGO"
+          placeholder="Ingresar número de autorizado"
+        ></ion-input>
+      </div>
+
+      <!-- Proveedor -->
+      <div
+        class="input-row"
+        *ngIf="tiposGastosService.tipo && proveedores.length === 0"
+      >
+        <label class="input-label">Proveedor</label>
+        <ion-input
+          name="proveedor"
+          type="text"
+          [(ngModel)]="nuevoGasto.proveedor"
+          placeholder="Ingresar nombre del proveedor"
+        ></ion-input>
+      </div>
+
+      <!-- Selector de Proveedor -->
+      <div
+        class="input-row"
+        *ngIf="tiposGastosService.tipo && proveedores.length > 0"
+      >
+        <label class="input-label">Proveedor</label>
+        <ion-select
+          name="nombrE_PROVEEDOR"
+          [(ngModel)]="nuevoGasto.proveedor"
+          [value]="nuevoGasto.proveedor"
+          placeholder="Seleccionar proveedor"
+        >
+          <ion-select-option
+            [value]="proveedor.nombrE_PROVEEDOR"
+            *ngFor="let proveedor of proveedores"
+          >
+            {{proveedor.nombrE_PROVEEDOR}}
+          </ion-select-option>
+        </ion-select>
+      </div>
+
+      <!-- Límite de Gasto -->
+      <div class="input-row" *ngIf="listaDeLimites.length > 0">
+        <label class="input-label">Límite de Gasto</label>
+        <ion-select
+          (ionChange)="limiteMultiple($event)"
+          name="limiteUsuario"
+          [(ngModel)]="tiempo"
+          placeholder="Seleccionar límite"
+        >
+          <ion-select-option [value]="item" *ngFor="let item of listaDeLimites">
+            {{item.nombrE_LIMITE}}
+          </ion-select-option>
+        </ion-select>
+      </div>
+
+      <!-- Centros de Costo -->
+      <div class="input-row" *ngIf="mostrarCentros">
+        <label class="input-label">Centros de Costo</label>
+        <div class="input-field" (click)="centrosDeCosto()">
+          <span class="input-value"
+            >{{ nuevoGasto.centrO_COSTOS || 'Seleccionar centros de costo'
+            }}</span
+          >
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Description Section -->
+  <div class="section">
+    <div class="section-header">
+      <h3 class="section-title">Descripción</h3>
+      <p class="section-description">Detalles adicionales del gasto</p>
+    </div>
+
+    <div class="inputs-container">
+      <div class="textarea-row">
+        <label class="input-label">Descripción del Gasto</label>
+         <ion-input
+          [readonly]="!tiposGastosService.tipo"
+          name="descripcion"
+          [(ngModel)]="nuevoGasto.descripcion"
+          placeholder="Describa el gasto realizado."
+        ></ion-input>
+      </div>
+    </div>
+  </div>
+
+  <!-- Attachments Section -->
+  <div class="section">
+    <div class="section-header">
+      <h3 class="section-title">Documentos Adjuntos</h3>
+      <p class="section-description">Comprobantes y archivos relacionados</p>
+    </div>
+
+    <div class="inputs-container">
+      <div class="attachments-row">
+        <div class="attachments-header">
+          <span>Archivos adjuntos</span>
+          <button class="attach-button" (click)="adjuntarImagen()">
+            <ion-icon name="attach-outline"></ion-icon>
+          </button>
+        </div>
+
+        <div
+          class="attachments-list"
+          *ngIf="adjuntos.length === 0"
+        >
+          <p class="no-attachments">No hay documentos adjuntos</p>
+        </div>
+
+        <div
+          class="attachments-list"
+          *ngIf="adjuntos.length > 0"
+        >
+          <div
+            class="attachment-item"
+            *ngFor="let adjunto of adjuntos; let i = index"
+          >
+            <div class="attachment-info">
+              <span class="attachment-name">{{ adjunto.nombrE_ADJUNTO }}</span>
+            </div>
+            <button class="delete-attachment" (click)="eliminarAdjunto(i)">
+              <ion-icon name="close-circle"></ion-icon>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Financial Details Section -->
+  <div class="section">
+    <div class="section-header">
+      <h3 class="section-title">Detalles Financieros</h3>
+      <p class="section-description">Montos y cálculos del gasto</p>
+    </div>
+
+    <div class="inputs-container">
+      <!-- Subtotal -->
+      <div class="input-row" (click)="agregarSubtotal()">
+        <label class="input-label">Subtotal</label>
+        <div class="input-field number-field">
+          <span class="number-value">{{ nuevoGasto.monto || '0.00' }}</span>
+        </div>
+      </div>
+
+      <!-- Descuento -->
+      <div class="input-row" (click)="agregarMontoDescuento()">
+        <label class="input-label">Descuento</label>
+        <div class="input-field number-field">
+          <span class="number-value">{{ nuevoGasto.montO_DESCUENTO || '0.00' }}</span>
+        </div>
+      </div>
+
+      <!-- Impuesto de Servicio -->
+      <div class="input-row" (click)="agregarMontoImpuestoServicio()">
+        <label class="input-label">Impuesto de Servicio</label>
+        <div class="input-field number-field">
+          <span class="number-value">{{ nuevoGasto.montO_IMPUESTO_SERVICIO || '0.00' }}</span>
+        </div>
+      </div>
+
+      <!-- Impuesto -->
+      <div class="input-row" (click)="agregarImpuesto()">
+        <label class="input-label">Impuesto</label>
+        <div class="input-field number-field">
+          <span class="number-value">{{ nuevoGasto.montoiva || '0.00' }}</span>
+        </div>
+      </div>
+
+      <!-- Total -->
+      <div class="input-row total-row">
+        <label class="input-label total-label">Total</label>
+        <div class="input-field number-field">
+          <span class="total-amount">{{ nuevoGasto.total || '0.00' }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</ion-content>
+
+<!-- Comments FAB -->
+<!-- <ion-fab
+  class="fab-btn comments-fab"
+  [ngClass]="{'not-editable': nuevoGasto.estado === 'P' || nuevoGasto.estado === 'A' || nuevoGasto.estado === 'C'}"
+>
+  <div style="position: relative">
+    <ion-fab-button color="danger" (click)="mostrarComentarios()">
+      <ion-icon size="large" name="chatbubbles-outline"></ion-icon>
+    </ion-fab-button>
+    <ion-badge
+      size="large"
+      style="position: absolute; top: -10px; right: -0; font-size: 16px"
+      color="warning"
+      mode="ios"
+      >{{comentarios.length}}</ion-badge
+    >
+  </div>
+</ion-fab>
+
+ -->

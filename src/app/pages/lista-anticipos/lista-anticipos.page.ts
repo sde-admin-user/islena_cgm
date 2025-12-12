@@ -5,6 +5,7 @@ import { ModalController } from '@ionic/angular';
 import { anticiposLineasView } from 'src/app/models/anticiposLineasView';
 import { UsuariosService } from 'src/app/services/usuarios.service';
 import { ControlGastosService } from 'src/app/services/control-gastos.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-lista-anticipos',
@@ -23,36 +24,37 @@ export class ListaAnticiposPage implements OnInit {
     public anticiposService: AnticiposService,
     public usuariosService:UsuariosService,
     public modalCtrl:ModalController,
-    public controlGastosService:ControlGastosService
+    public controlGastosService:ControlGastosService,
+    public router: Router
   ) { }
 
   ngOnInit() {
 this.alertasService.presentaLoading('Cargando datos...')
 if(this.historial){
-   
+
   this.anticiposService.syncGetUsuarioAnticiposHistorial(this.usuariosService.usuario.usuario).then(anticipos =>{
     this.alertasService.loadingDissmiss();
     this.anticiposService.vistaAnticipos = anticipos;
     console.log('anticipos',anticipos)
-     
-    
+
+
       }, error =>{
         this.alertasService.loadingDissmiss();
         this.alertasService.message('SD1 Móvil','Lo sentimos algo salio mal..')
       })
 }else{
-  this.anticiposService.syncGetUsuarioAnticiposRngoFecha(this.usuariosService.usuario.usuario,new Date().toISOString()).then(anticipos =>{
+  this.anticiposService.syncGetVistaUsuarioLineaAnticipos(this.usuariosService.usuario.usuario).then(anticipos =>{
     this.alertasService.loadingDissmiss();
     this.anticiposService.vistaAnticipos = anticipos;
     console.log('anticipos',anticipos)
-     
-    
+
+
       }, error =>{
         this.alertasService.loadingDissmiss();
         this.alertasService.message('SD1 Móvil','Lo sentimos algo salio mal..')
       })
 }
-    
+
 
 
   }
@@ -68,5 +70,13 @@ if(this.historial){
       vistaAnticipo:anticipo
     })
 
+  }
+
+
+  solicitudes(){
+    this.modalCtrl.dismiss();
+    this.router.navigateByUrl('/inicio/solicitudes', {
+      replaceUrl: true
+    });
   }
 }

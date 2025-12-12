@@ -1,12 +1,13 @@
 export class GastoConAnticipo {
   constructor(
     public id: number,
+    public iD_TIPO_LIMITE:number,
     public iD_LINEA_ANTICIPO: number,
     public iD_CUENTA_GASTO: number,
     public iD_CENTRO_COSTO: number,
     public iD_PROVEEDOR: number,
     public iD_TIPO_FACTURA: string,
-    public fecha: Date,
+    public fecha: any,
     public tarjeta: boolean,
     public excedente: boolean,
     public usuario: string,
@@ -14,6 +15,9 @@ export class GastoConAnticipo {
     public centrO_COSTOS: string,
     public cuentA_CONTABLE: string,
     public proveedor: string,
+    public emisor: string,
+    public numero: string,
+    public comprobantE_PAGO:string,
     public justificacion: string,
     public descripcion: string,
     public adjunto: string,
@@ -21,6 +25,11 @@ export class GastoConAnticipo {
     public porcentajeiva: number,
     public montoiva: number,
     public estado: string,
-    public observaciones: string
+    public observaciones: string,
+    public porcentajE_DESCUENTO: number,
+    public montO_DESCUENTO: number,
+    public porcentajE_IMPUESTO_SERVICIO: number,
+    public montO_IMPUESTO_SERVICIO: number,
+    public total: number
   ) {}
 }

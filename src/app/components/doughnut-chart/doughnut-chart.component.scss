@@ -1,0 +1,96 @@
+:host {
+  display: block;
+  width: 100%;
+  height: auto; /* Changed from fixed height to auto */
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.chart-grid {
+  height: auto; /* Changed from 100% to auto */
+  width: 100%;
+  background-color: #fff;
+}
+
+h3 {
+  color: #121212;
+  font-size: 16px;
+  font-weight: 600;
+  margin-left: 16px;
+  margin-top: 8px;
+  margin-bottom: 8px;
+}
+
+.chart-container {
+  position: relative;
+  width: 100%;
+  height: auto; /* Changed to auto */
+  min-height: 250px; /* Added min-height to ensure minimum size */
+  padding: 10px;
+  aspect-ratio: 16/9; /* Added aspect ratio for better responsiveness */
+}
+
+canvas.doughnut {
+  width: 100% !important;
+  height: auto !important; /* Changed to auto height */
+  max-height: 100%; /* Added max-height for constraint */
+}
+
+.sales-list {
+  margin-top: 6px;
+  max-height: 250px;
+  overflow-y: auto;
+  color: #121212;
+}
+
+.sales-list ion-note {
+  display: block;
+  width: 100%;
+  margin-bottom: 2px;
+  font-size: 14px;
+}
+
+.total-amount {
+  display: flex;
+  flex-direction: column;
+  margin-top: 4px;
+  margin-right: 2px;
+  text-align: left;
+  font-size: 14px;
+}
+
+@media (max-width: 768px) {
+  .chart-container {
+    min-height: 250px;
+  }
+
+  .sales-list {
+    max-height: 250px;
+  }
+}
+
+ion-fab-button {
+  position: absolute;
+  top: 4px;
+  right: 20px;
+  height: 25px;
+  width: 25px;
+  --background: transparent;
+  --box-shadow: none;
+  --background-hover: transparent;
+  --background-activated: transparent;
+}
+
+ion-fab-button i,
+ion-fab-button img {
+  height: 20px;
+}
+
+ion-fab-button i {
+  filter: brightness(0) saturate(100%) invert(37%) sepia(0%) saturate(1750%)
+    hue-rotate(73deg) brightness(95%) contrast(73%);
+}

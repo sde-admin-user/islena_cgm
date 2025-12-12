@@ -1,16 +1,13 @@
 /* Header styling */
 ion-header {
   ion-toolbar {
-    --background: #F9B233;
-    --color: #FFFFFF;
-    font-weight: 500;
-
+    --background: var(--main-color);
+    --color: var(--white-color);
     ion-title {
-      font-size: 1.2rem;
-      letter-spacing: 0.5px;
+      font-weight: bold;
     }
     ion-icon {
-      color: #fff;
+      color: var(--white-color);
     }
     ion-button {
       margin-left: 4px;
@@ -21,7 +18,7 @@ ion-header {
 /* Custom back icon */
 .custom-icon {
   font-size: 22px;
-  color: white;
+  color: var(--white-color);
   font-weight: bold;
 }
 
@@ -79,7 +76,7 @@ ion-label {
 }
 h6 {
   font-size: 18px;
-  font-weight: 700
+  font-weight: bold;
 }
 /* Footer tweaks for the app-pie-pagina component */
 app-pie-pagina {

@@ -1,0 +1,51 @@
+<ion-header mode="ios" class="ion-no-border">
+  <ion-toolbar mode="md">
+    <ion-button slot="start" (click)="regresar()" fill="clear">
+      <ion-icon size="large" name="arrow-back-outline"></ion-icon>
+    </ion-button>
+    <ion-title
+      >Estados de Cuenta
+      <ion-badge
+        style="margin-left: 0.5rem; font-size: 16px"
+        color="danger"
+        mode="ios"
+        >{{estados.length}}</ion-badge
+      ></ion-title
+    >
+  </ion-toolbar>
+</ion-header>
+<ion-toolbar mode="md">
+  <ion-title>Gestión Estados de Cuenta</ion-title>
+</ion-toolbar>
+<ion-content class="custom-content">
+  <div class="empty-state" *ngIf="estados.length === 0">
+    <ion-icon name="document-outline"></ion-icon>
+    <p>No hay solicitudes para mostrar</p>
+  </div>
+
+  <div class="solicitud-list">
+    <div
+(click)="descargarEstadoDeCuenta(estado)"
+      class="solicitud-item"
+      *ngFor="let estado of estados"
+
+    >
+      <div class="solicitud-content">
+        <div class="solicitud-header">
+          <span class="solicitud-description">Liquidación gastos #{{ estado.referencia }}</span>
+
+
+        </div>
+
+        <div class="solicitud-details">
+
+          {{ estado.fechA_INICIAL |
+            date: 'dd/MM/yyyy' }} - {{
+              estado.fechA_FINAL | date:
+            'dd/MM/yyyy' }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+</ion-content>

@@ -12,57 +12,60 @@ import { DetalleNotificacionesPage } from '../detalle-notificaciones/detalle-not
   styleUrls: ['./notificaciones.page.scss'],
 })
 export class NotificacionesPage implements OnInit {
-  notificaciones:Notificaciones[]=[]
+  notificaciones: Notificaciones[] = [];
   constructor(
-public modalCtrl:ModalController,
-public notificacionesService:NotificacionesService,
-public alertasService:AlertasService,
-public usuariosSevice:UsuariosService
-
-  ) { }
+    public modalCtrl: ModalController,
+    public notificacionesService: NotificacionesService,
+    public alertasService: AlertasService,
+    public usuariosSevice: UsuariosService
+  ) {}
 
   ngOnInit() {
+    this.loadData();
+  }
+
+  loadData() {
+    this.notificaciones = [];
+    this.notificacionesService.notificaciones = [];
     this.alertasService.presentaLoading('Cargando datos...');
-    this.notificacionesService.syncGetNotificacionesUsuarioToPromise(this.usuariosSevice.usuario.id, 'P').then( notificaciones =>{
-      this.notificaciones = notificaciones;
-      this.notificacionesService.notificaciones = notificaciones;
-      this.alertasService.loadingDissmiss();
-    }, error =>{
-      this.alertasService.loadingDissmiss();
-      this.alertasService.message('SD1 Móvil','Lo sentimos algo salio mal!...')
-    })
+    this.notificacionesService
+      .syncGetNotificacionesUsuarioToPromise(
+        this.usuariosSevice.usuario.id,
+        'P'
+      )
+      .then(
+        (notificaciones) => {
+          this.notificaciones = notificaciones;
+          this.notificacionesService.notificaciones = notificaciones;
+          this.alertasService.loadingDissmiss();
+        },
+        (error) => {
+          this.alertasService.loadingDissmiss();
+          this.alertasService.message(
+            'SD1 Móvil',
+            'Lo sentimos algo salio mal!...'
+          );
+        }
+      );
+  }
+  regresar() {
+    this.modalCtrl.dismiss();
   }
 
-
-  regresar(){
-this.modalCtrl.dismiss();
-  }
-
-  async detalle(notificacion:Notificaciones) {
-
-
+  async detalle(notificacion: Notificaciones) {
     let modal = await this.modalCtrl.create({
       component: DetalleNotificacionesPage,
       mode: 'ios',
       componentProps: {
-        notificacion: notificacion
-      }
-    })
+        notificacion: notificacion,
+      },
+    });
 
     modal.present();
     const { data } = await modal.onDidDismiss();
 
     if (data != undefined) {
-      this.alertasService.presentaLoading('Cargando datos...');
-      this.notificacionesService.syncGetNotificacionesUsuarioToPromise(this.usuariosSevice.usuario.usuario, 'P').then( notificaciones =>{
-        this.notificaciones = notificaciones;
-        this.notificacionesService.notificaciones = notificaciones;
-        this.alertasService.loadingDissmiss();
-      }, error =>{
-        this.alertasService.loadingDissmiss();
-        this.alertasService.message('SD1 Móvil','Lo sentimos algo salio mal!...')
-      })
+      this.loadData();
     }
   }
-
 }

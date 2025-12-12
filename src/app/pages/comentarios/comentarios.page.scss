@@ -1,46 +1,128 @@
 ion-header {
   ion-toolbar {
-    --background: #fab022;
+    --background: #202124;
+    ion-title {
+      font-size: 18px;
+      font-weight: 600;
+      font-family: "Roboto", "Helvetica Neue", sans-serif;
+      letter-spacing: 0.5px;
+    }
     color: #fff;
     ion-icon {
       color: #fff;
     }
   }
 }
-ion-avatar {
-  height: 3rem;
-  width: 3rem;
+
+.ion-item {
+  //background-color: white;
+  // border-radius: 10px;
+  padding: 16px 0px;
+  //box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  margin-bottom: 16px;
 }
 
-img {
+.ion-label h2 {
+  color: #333;
+  margin: 0 0 10px 0;
+  font-size: 18px;
+}
+
+.ion-label p {
+  color: #666;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.comment-list {
+  margin-top: 20px;
+}
+.no-padding {
+  --padding-start: 0 !important;
+  --padding-end: 0 !important;
+}
+ion-item-sliding {
+  margin-bottom: 10px;
+}
+.comment-item {
+  background-color: #f9f9f9;
+  border-left: 3px solid #202124;
+  padding: 12px;
+  // border-radius: 0 6px 6px 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
 }
 
-ion-button {
-  --background: #fab022;
-}
-form {
-  margin-top: 1rem;
-}
-
-h2 {
-  font-size: 18px;
-  font-weight: 700;
-  margin-bottom: 8px;
-}
-ion-list {
-  margin-top: 24px;
+.comment-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
 }
 
-ion-fab-button {
-  position: absolute; bottom: 1.5rem; right: 35px
-}
-.comment {
-  margin-top: 6px!important;
+.comment-author {
+  font-weight: bold;
+  color: #121212;
 }
 
+.comment-date {
+  color: #999;
+  font-size: 12px;
+}
+
+.comment-text {
+  color: #333;
+}
+
+.new-comment {
+  margin-top: 20px;
+}
+
+.input-area {
+  width: 100%;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 12px;
+  font-family: inherit;
+  resize: none;
+  box-sizing: border-box;
+}
 textarea {
   background-color: transparent;
+}
+
+.submit-button {
+  background-color: #202124;
+  color: #f4f4f4;
+  border: none;
+  padding: 14px 0; /* Más alto y sin padding lateral */
+  border-radius: 6px;
+  margin-top: 16px;
+  cursor: pointer;
+  font-weight: 500;
+  width: 100%; /* Ocupa todo el ancho del contenedor */
+  font-size: 1.1rem; /* Un poco más grande para mejor accesibilidad */
+}
+
+.submit-button:hover {
+  background-color: #202124;
+}
+
+//
+
+.empty-comments {
+  display: flex;
+  align-items: center;
+  padding: 12px;
+  background-color: #f9f9f9;
+  border-radius: 6px;
+  margin-top: 10px;
+  color: #999;
+  font-size: 14px;
+}
+
+.empty-icon {
+  color: #ccc;
+  margin-right: 10px;
+  flex-shrink: 0;
 }

@@ -15,7 +15,7 @@ export class IntroPage implements OnInit {
   ngOnInit() {}
 
   next() {
-    this.slides.slideNext();
+  //  this.slides.slideNext();
   }
 
   start() {

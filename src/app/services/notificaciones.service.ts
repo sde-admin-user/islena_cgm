@@ -7,9 +7,9 @@ import { Notificaciones } from '../models/notificaciones';
   providedIn: 'root'
 })
 export class NotificacionesService {
-notificaciones:Notificaciones[]=[]
+notificaciones: Notificaciones[]=[]
   constructor(
-  public http:HttpClient
+  public http: HttpClient
   ) { }
 
   private getIRPURL(api: string, id: string) {
